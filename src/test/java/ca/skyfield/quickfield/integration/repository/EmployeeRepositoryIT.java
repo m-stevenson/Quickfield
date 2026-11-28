@@ -52,7 +52,7 @@ public class EmployeeRepositoryIT {
     private OrderRepository orderRepository;
 
     @Autowired
-    EntityManager entityManager;
+    private EntityManager entityManager;
 
     @Test
     void shouldFindEmployeeById() {
