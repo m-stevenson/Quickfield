@@ -52,6 +52,7 @@ public class Employee implements Serializable {
     @Column(nullable = false)
     private Role role;
 
+    @Builder.Default
     @OneToMany(
             fetch = FetchType.LAZY,
             mappedBy = "assignedEmployee"
