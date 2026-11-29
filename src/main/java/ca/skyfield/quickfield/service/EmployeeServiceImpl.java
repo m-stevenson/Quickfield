@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,15 +23,24 @@ import java.util.List;
 public class EmployeeServiceImpl implements EmployeeService {
 
     private final EmployeeRepository employeeRepository;
+    private final PasswordEncoder encoder;
 
     @Override
     public EmployeeResponse createEmployee(CreateEmployeeRequest employeeRequest) {
         log.info("Creating new employee {}", employeeRequest);
 
+        if(employeeRepository.existsByEmail(employeeRequest.email())) {
+            throw new IllegalStateException(
+                    "An employee with this email already exists"
+            );
+        }
+
         Employee employee = Employee.builder()
                 .firstName(employeeRequest.firstName())
                 .lastName(employeeRequest.lastName())
                 .phone(employeeRequest.phone())
+                .email(employeeRequest.email())
+                .password(encoder.encode(employeeRequest.password()))
                 .role(Role.EMPLOYEE)    // Default role on creation
                 .build();
 
