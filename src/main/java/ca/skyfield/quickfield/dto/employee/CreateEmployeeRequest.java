@@ -17,8 +17,10 @@ public record CreateEmployeeRequest(
         String phone,
 
         @NotBlank(message = "Email is required")
+        @Email
         String email,
 
-        List<@NotNull Long> orderIds
+        @NotBlank(message = "Password is required")
+        String password
 )
 {}
