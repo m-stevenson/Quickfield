@@ -3,6 +3,7 @@ package ca.skyfield.quickfield.controller;
 import ca.skyfield.quickfield.dto.customer.CustomerResponse;
 import ca.skyfield.quickfield.dto.customer.UpdateCustomerRequest;
 import ca.skyfield.quickfield.service.CustomerService;
+import ca.skyfield.quickfield.service.CustomerServiceImpl;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -22,7 +23,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class CustomerController {
 
-    private final CustomerService customerService;
+    private final CustomerServiceImpl customerService;
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping
@@ -57,7 +58,7 @@ public class CustomerController {
         Long updatedCustomerId = customerService.updateCustomer(customerId, request).id();
 
         HttpHeaders headers = new HttpHeaders();
-        headers.add("Location", "/api/employees/" + updatedCustomerId);
+        headers.add("Location", "/api/customers/" + updatedCustomerId);
 
         return new ResponseEntity<>(headers, HttpStatus.NO_CONTENT);
     }
