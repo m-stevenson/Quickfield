@@ -5,9 +5,7 @@ import ca.skyfield.quickfield.model.Employee;
 import ca.skyfield.quickfield.model.enums.Role;
 import ca.skyfield.quickfield.repository.CustomerRepository;
 import ca.skyfield.quickfield.repository.EmployeeRepository;
-import ca.skyfield.quickfield.repository.OrderRepository;
 import ca.skyfield.quickfield.security.JwtUtil;
-import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,7 +17,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
-import tools.jackson.databind.ObjectMapper;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -39,25 +36,16 @@ public class CustomerControllerIT {
     private MockMvc mockMvc;
 
     @Autowired
-    private OrderRepository orderRepository;
-
-    @Autowired
     private CustomerRepository customerRepository;
 
     @Autowired
     private EmployeeRepository employeeRepository;
 
     @Autowired
-    private ObjectMapper objectMapper;
-
-    @Autowired
     private JwtUtil jwtUtil;
 
     @Autowired
     private PasswordEncoder encoder;
-
-    @Autowired
-    private EntityManager entityManager;
 
     @Test
     void shouldAllowAdminToGetAllCustomers() throws Exception {
