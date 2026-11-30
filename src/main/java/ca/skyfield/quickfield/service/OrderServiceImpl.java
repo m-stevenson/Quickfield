@@ -8,6 +8,7 @@ import ca.skyfield.quickfield.model.Customer;
 import ca.skyfield.quickfield.model.Employee;
 import ca.skyfield.quickfield.model.Order;
 import ca.skyfield.quickfield.model.enums.OrderState;
+import ca.skyfield.quickfield.model.enums.Role;
 import ca.skyfield.quickfield.repository.CustomerRepository;
 import ca.skyfield.quickfield.repository.EmployeeRepository;
 import ca.skyfield.quickfield.repository.OrderRepository;
@@ -16,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -97,11 +99,32 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public OrderResponse updateOrderState(Long orderId, OrderState orderState) {
+    public OrderResponse updateOrderState(
+            Long orderId,
+            OrderState orderState,
+            String email
+    ) {
         log.debug("Updating order with id {}", orderId);
+
+        Employee employee = employeeRepository.findByEmail(email)
+                .orElseThrow(() -> new EntityNotFoundException("Employee not found"));
 
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new EntityNotFoundException("Order not found"));
+
+        boolean isManagerOrAdmin =
+                employee.getRole() == Role.MANAGER ||
+                employee.getRole() == Role.ADMIN;
+
+        boolean isAssignedEmployee =
+                order.getAssignedEmployee() != null &&
+                order.getAssignedEmployee().getId().equals(employee.getId());
+
+        if(!isManagerOrAdmin && !isAssignedEmployee) {
+            throw new AccessDeniedException(
+                    "You are not authorized to update this order state"
+            );
+        }
 
         OrderState currentState = order.getOrderState();
         if (!currentState.canTransitionTo(orderState)) {
@@ -155,14 +178,19 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public void deleteOrder(Long orderId) {
+    public void cancelOrder(Long orderId) {
         log.debug("Deleting order with id {}", orderId);
 
         if (!orderRepository.existsById(orderId)) {
             throw new EntityNotFoundException("Order not found");
         }
 
-        orderRepository.deleteById(orderId);
+        Order order =
+                orderRepository.findById(orderId).orElseThrow();
+
+        order.setOrderState(OrderState.CANCELLED);
+
+        orderRepository.save(order);
     }
 
     private OrderResponse mapToOrderResponse(Order order){
