@@ -54,7 +54,7 @@ public class GlobalExceptionHandler {
         log.debug("Entity not found: {}", exception.getMessage());
 
         return ResponseEntity
-                .status(HttpStatus.CONFLICT)
+                .status(HttpStatus.NOT_FOUND)
                 .body(exception.getMessage());
     }
 
