@@ -61,7 +61,7 @@ public class EmployeeServiceImplTest {
                         "Employee",
                         "111-111-1111",
                         "test@test.ca",
-                        null
+                        "12345"
                 );
 
         when(employeeRepository.save(Mockito.any(Employee.class)))
@@ -91,7 +91,7 @@ public class EmployeeServiceImplTest {
                         "Employee",
                         "111-111-1111",
                         "test@test.ca",
-                        null
+                        "12345"
                 );
 
         when(employeeRepository.save(Mockito.any(Employee.class)))
