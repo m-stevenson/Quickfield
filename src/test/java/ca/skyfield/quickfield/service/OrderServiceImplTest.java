@@ -5,9 +5,12 @@ import ca.skyfield.quickfield.dto.order.CreateOrderRequest;
 import ca.skyfield.quickfield.dto.order.OrderResponse;
 import ca.skyfield.quickfield.dto.order.UpdateOrderRequest;
 import ca.skyfield.quickfield.model.Customer;
+import ca.skyfield.quickfield.model.Employee;
 import ca.skyfield.quickfield.model.Order;
 import ca.skyfield.quickfield.model.enums.OrderState;
+import ca.skyfield.quickfield.model.enums.Role;
 import ca.skyfield.quickfield.repository.CustomerRepository;
+import ca.skyfield.quickfield.repository.EmployeeRepository;
 import ca.skyfield.quickfield.repository.OrderRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -33,6 +36,9 @@ public class OrderServiceImplTest {
 
     @Mock
     private CustomerRepository customerRepository;
+
+    @Mock
+    private EmployeeRepository employeeRepository;
 
     @InjectMocks
     private OrderServiceImpl orderService;
@@ -297,22 +303,35 @@ public class OrderServiceImplTest {
     @Test
     void shouldUpdateOrderState() {
 
+        Employee employee = Employee.builder()
+                .id(1L)
+                .email("employee@test.ca")
+                .role(Role.EMPLOYEE)
+                .build();
+
         Order order = Order.builder()
                 .id(1L)
                 .title("Order Title")
                 .description("order desc")
-                .orderState(OrderState.NEW)
+                .orderState(OrderState.ASSIGNED)
+                .assignedEmployee(employee)
                 .build();
+
+        when(employeeRepository.findByEmail("employee@test.ca"))
+                .thenReturn(Optional.of(employee));
 
         when(orderRepository.findById(1L))
                 .thenReturn(Optional.of(order));
 
-        OrderState state = OrderState.ASSIGNED;
+        when(orderRepository.save(any(Order.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        OrderState state = OrderState.IN_PROGRESS;
 
         OrderResponse result =
-                orderService.updateOrderState(1L, state);
+                orderService.updateOrderState(1L, state, "employee@test.ca");
 
-        assertEquals(OrderState.ASSIGNED, result.orderState());
+        assertEquals(OrderState.IN_PROGRESS, result.orderState());
     }
 
     @Test
@@ -321,9 +340,9 @@ public class OrderServiceImplTest {
         when(orderRepository.existsById(1L))
                 .thenReturn(true);
 
-        orderService.deleteOrder(1L);
+        orderService.cancelOrder(1L);
 
-        verify(orderRepository, times(1)).deleteById(1L);
+        verify(orderRepository, times(1)).findById(1L);
     }
 
 }
