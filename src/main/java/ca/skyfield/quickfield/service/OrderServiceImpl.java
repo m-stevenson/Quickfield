@@ -112,7 +112,9 @@ public class OrderServiceImpl implements OrderService {
 
         order.setOrderState(orderState);
 
-        return mapToOrderResponse(order);
+        Order savedOrder = orderRepository.save(order);
+
+        return mapToOrderResponse(savedOrder);
     }
 
     @Override
