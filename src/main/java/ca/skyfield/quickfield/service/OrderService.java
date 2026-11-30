@@ -18,13 +18,13 @@ public interface OrderService {
 
         OrderResponse updateOrder(Long orderId, UpdateOrderRequest updateOrderRequest);
 
-        OrderResponse updateOrderState(Long orderId, OrderState orderState);
+        OrderResponse updateOrderState(Long orderId, OrderState orderState, String email);
 
         OrderResponse assignOrder(Long orderId, Long employeeId);
 
         Page<OrderResponse> getOrdersForEmployee(String email, Pageable pageable);
 
-        void deleteOrder(Long orderId);
+        void cancelOrder(Long orderId);
 
     }
 
