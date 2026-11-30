@@ -66,7 +66,7 @@ public class OrderController {
     @PatchMapping("/{orderId}/assign")
     public ResponseEntity<OrderResponse> assignOrder(
             @PathVariable("orderId") Long orderId,
-            @RequestBody AssignOrderRequest request
+            @RequestBody @Valid AssignOrderRequest request
             ) {
 
         OrderResponse response =
@@ -93,12 +93,17 @@ public class OrderController {
     @PutMapping("/{orderId}/status")
     public ResponseEntity<?> updateOrderState(
             @PathVariable("orderId") Long orderId,
-            @Valid @RequestBody OrderState orderState
+            @Valid @RequestBody OrderState orderState,
+            Authentication authentication
     ) {
-        Long updatedOrderId = orderService.updateOrderState(orderId, orderState).id();
+
+        String email = authentication.getName();
+
+        Long updatedOrderId =
+                orderService.updateOrderState(orderId, orderState, email).id();
 
         HttpHeaders headers = new HttpHeaders();
-        headers.add("Location", "/api/orders/status" + updatedOrderId);
+        headers.add("Location", "/api/orders/" + updatedOrderId);
 
         return new ResponseEntity<>(headers, HttpStatus.NO_CONTENT);
     }
@@ -120,10 +125,10 @@ public class OrderController {
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @DeleteMapping("/{orderId}")
-    public ResponseEntity<?> deleteOrder(
+    public ResponseEntity<?> cancelOrder(
             @PathVariable("orderId") Long orderId
     ) {
-        orderService.updateOrderState(orderId, OrderState.CANCELLED);
+        orderService.cancelOrder(orderId);
 
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
