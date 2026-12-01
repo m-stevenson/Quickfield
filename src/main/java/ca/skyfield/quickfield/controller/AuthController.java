@@ -1,6 +1,7 @@
 package ca.skyfield.quickfield.controller;
 
 import ca.skyfield.quickfield.dto.auth.LoginRequest;
+import ca.skyfield.quickfield.dto.auth.LoginResponse;
 import ca.skyfield.quickfield.dto.auth.RegisterRequest;
 import ca.skyfield.quickfield.model.Employee;
 import ca.skyfield.quickfield.model.enums.Role;
@@ -11,8 +12,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
+@EnableMethodSecurity
 @RequestMapping("/api/auth")
 public class AuthController {
 
@@ -30,7 +34,9 @@ public class AuthController {
     private final JwtUtil jwtUtils;
 
     @PostMapping("/login")
-    public String authenticateEmployee(@RequestBody @Valid LoginRequest loginRequest) {
+    public ResponseEntity<LoginResponse> authenticateEmployee(
+            @RequestBody @Valid LoginRequest loginRequest
+    ) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         loginRequest.email(),
@@ -39,11 +45,10 @@ public class AuthController {
         );
 
         UserDetails details = (UserDetails) authentication.getPrincipal();
-        return jwtUtils.generateToken(details.getUsername());
-    }
+        String token = jwtUtils.generateToken(details.getUsername());
 
-    @PostMapping("/logout")
-    public void logoutUser(){}
+        return ResponseEntity.ok(new LoginResponse(token));
+    }
 
     @PostMapping("/register")
     public ResponseEntity<?> registerEmployee(
@@ -66,9 +71,12 @@ public class AuthController {
 
         employeeRepository.save(employee);
 
-        return ResponseEntity.ok("Employee registered successfully");
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body("Employee registered successfully");
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/me")
     public ResponseEntity<?> getCurrentUser(
             Authentication authentication
