@@ -5,6 +5,7 @@ import ca.skyfield.quickfield.model.enums.Role;
 import ca.skyfield.quickfield.repository.CustomerRepository;
 import ca.skyfield.quickfield.repository.EmployeeRepository;
 import ca.skyfield.quickfield.security.JwtUtil;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,9 +36,6 @@ public class EmployeeControllerIT {
     private MockMvc mockMvc;
 
     @Autowired
-    private CustomerRepository customerRepository;
-
-    @Autowired
     private EmployeeRepository employeeRepository;
 
     @Autowired
@@ -45,6 +43,11 @@ public class EmployeeControllerIT {
 
     @Autowired
     private PasswordEncoder encoder;
+
+    @BeforeEach
+    void setUp() {
+        employeeRepository.deleteAll();
+    }
 
     @Test
     void shouldAllowManagerToGetAllEmployees() throws Exception {
