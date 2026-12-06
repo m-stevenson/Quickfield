@@ -35,11 +35,10 @@ public class Customer implements Serializable {
     @Column(nullable = false, unique = true)
     private String email;
 
-    @OneToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "customer_order",
-            joinColumns = @JoinColumn(name = "customer_id"),
-            inverseJoinColumns = @JoinColumn(name = "order_id")
+    @Builder.Default
+    @OneToMany(
+            mappedBy = "customer",
+            fetch = FetchType.LAZY
     )
     private List<Order> orders = new ArrayList<>();
 
