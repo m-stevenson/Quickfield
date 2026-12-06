@@ -12,6 +12,7 @@ import ca.skyfield.quickfield.repository.EmployeeRepository;
 import ca.skyfield.quickfield.repository.OrderRepository;
 import ca.skyfield.quickfield.security.JwtUtil;
 import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -63,6 +64,13 @@ public class OrderControllerIT {
 
     @Autowired
     private EntityManager entityManager;
+
+    @BeforeEach
+    void setUp() {
+        orderRepository.deleteAll();
+        customerRepository.deleteAll();
+        employeeRepository.deleteAll();
+    }
 
     @Test
     void shouldCreateOrder() throws Exception {
@@ -137,9 +145,9 @@ public class OrderControllerIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                    "employeeId" : 1
+                                    "employeeId" : %d
                                 }
-                                """))
+                                """.formatted(employee.getId())))
                 .andExpect(status().isForbidden());
 
         Order retrievedOrder =
@@ -182,9 +190,9 @@ public class OrderControllerIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                    "employeeId" : 1
+                                    "employeeId" : %d
                                 }
-                                """))
+                                """.formatted(employee.getId())))
                 .andExpect(status().isOk());
 
         Order retrievedOrder =
@@ -193,6 +201,10 @@ public class OrderControllerIT {
         assertEquals(
                 OrderState.ASSIGNED,
                 retrievedOrder.getOrderState()
+        );
+        assertEquals(
+                employee.getId(),
+                retrievedOrder.getAssignedEmployee().getId()
         );
     }
 
@@ -226,9 +238,9 @@ public class OrderControllerIT {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                    "employeeId" : 1
+                                    "employeeId" : %d
                                 }
-                                """))
+                                """.formatted(employee.getId())))
                 .andExpect(status().isOk());
 
         Order retrievedOrder =
@@ -306,7 +318,7 @@ public class OrderControllerIT {
                 .content("""
                         {
                             "title": "",
-                            "description: "Leaky faucet",
+                            "description": "Leaky faucet",
                             "customer": null
                         }
                         """))
@@ -340,7 +352,7 @@ public class OrderControllerIT {
 
         String token = jwtUtil.generateToken(employee.getEmail());
 
-        mockMvc.perform(put("/api/orders/1")
+        mockMvc.perform(put("/api/orders/{orderId}", orderId)
                         .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
