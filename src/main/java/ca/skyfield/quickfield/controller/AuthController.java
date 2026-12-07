@@ -8,6 +8,9 @@ import ca.skyfield.quickfield.model.enums.Role;
 import ca.skyfield.quickfield.repository.EmployeeRepository;
 import ca.skyfield.quickfield.security.JwtUtil;
 import ca.skyfield.quickfield.service.EmployeeServiceImpl;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -25,6 +28,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 @EnableMethodSecurity
 @RequestMapping("/api/auth")
+@Tag(name = "Authentication")
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;
@@ -33,10 +37,18 @@ public class AuthController {
     private final EmployeeServiceImpl employeeService;
     private final JwtUtil jwtUtils;
 
+    @Operation(
+            summary = "Login",
+            description = "Allows an employee to login"
+    )
+    @ApiResponse(responseCode = "200", description = "Employee has logged in")
+    @ApiResponse(responseCode = "400", description = "Invalid request")
+    @ApiResponse(responseCode = "401", description = "Invalid credentials")
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> authenticateEmployee(
             @RequestBody @Valid LoginRequest loginRequest
     ) {
+
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         loginRequest.email(),
@@ -50,6 +62,13 @@ public class AuthController {
         return ResponseEntity.ok(new LoginResponse(token));
     }
 
+    @Operation(
+            summary = "Register",
+            description = "Allows an employee to register a new account"
+    )
+    @ApiResponse(responseCode = "201", description = "Employee registered")
+    @ApiResponse(responseCode = "400", description = "Invalid request")
+    @ApiResponse(responseCode = "409", description = "Duplicate credentials")
     @PostMapping("/register")
     public ResponseEntity<?> registerEmployee(
             @RequestBody @Valid RegisterRequest request
@@ -76,6 +95,12 @@ public class AuthController {
                 .body("Employee registered successfully");
     }
 
+    @Operation(
+            summary = "Get currently logged-in user",
+            description = "Allows an employee to access their details when logged-in"
+    )
+    @ApiResponse(responseCode = "200", description = "Employee details retrieved")
+    @ApiResponse(responseCode = "401", description = "Invalid credentials")
     @PreAuthorize("isAuthenticated()")
     @GetMapping("/me")
     public ResponseEntity<?> getCurrentUser(
@@ -83,7 +108,6 @@ public class AuthController {
     ) {
 
         return ResponseEntity.ok(authentication.getName());
-
     }
 
 }

@@ -2,14 +2,16 @@ package ca.skyfield.quickfield.controller;
 
 import ca.skyfield.quickfield.dto.customer.CustomerResponse;
 import ca.skyfield.quickfield.dto.customer.UpdateCustomerRequest;
-import ca.skyfield.quickfield.service.CustomerService;
 import ca.skyfield.quickfield.service.CustomerServiceImpl;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,10 +23,18 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/customers")
 @EnableMethodSecurity
 @RequiredArgsConstructor
+@SecurityRequirement(name = "bearerAuth")
+@Tag(name = "Customers")
 public class CustomerController {
 
     private final CustomerServiceImpl customerService;
 
+    @Operation(
+            summary = "Retrieve all customers",
+            description = "Returns paginated customers. Requires ADMIN authorization"
+    )
+    @ApiResponse(responseCode = "200", description = "Customers retrieved")
+    @ApiResponse(responseCode = "403", description = "Access forbidden")
     @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
@@ -34,20 +44,34 @@ public class CustomerController {
             @RequestParam(defaultValue = "5")
             int size
     ) {
+
         Pageable pageable = PageRequest.of(page, size);
 
         return customerService.getAllCustomers(pageable);
     }
 
+    @Operation(
+            summary = "Retrieve a customer by ID",
+            description = "Returns a customer by ID. Requires ADMIN authorization"
+    )
+    @ApiResponse(responseCode = "200", description = "Customer retrieved")
+    @ApiResponse(responseCode = "403", description = "Access forbidden")
     @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/{customerId}")
     @ResponseStatus(HttpStatus.OK)
     public CustomerResponse getCustomerById(
             @PathVariable("customerId") Long customerId
     ) {
+
         return customerService.getCustomerById(customerId);
     }
 
+    @Operation(
+            summary = "Updates a customer",
+            description = "Updates a customer's details. Requires ADMIN authorization"
+    )
+    @ApiResponse(responseCode = "204", description = "Customer updated")
+    @ApiResponse(responseCode = "403", description = "Access forbidden")
     @PreAuthorize("hasAuthority('ADMIN')")
     @PatchMapping("/{customerId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -55,6 +79,7 @@ public class CustomerController {
             @PathVariable("customerId") Long customerId,
             @Valid @RequestBody UpdateCustomerRequest request
     ) {
+
         Long updatedCustomerId = customerService.updateCustomer(customerId, request).id();
 
         HttpHeaders headers = new HttpHeaders();
@@ -62,6 +87,4 @@ public class CustomerController {
 
         return new ResponseEntity<>(headers, HttpStatus.NO_CONTENT);
     }
-
-
 }
