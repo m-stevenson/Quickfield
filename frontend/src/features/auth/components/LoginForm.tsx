@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useNavigate } from "react-router";
 
 interface LoginFormProps {
   onSuccess: () => void;
@@ -36,17 +37,19 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
     }
   }
 
+  const navigate = useNavigate();
+
   return (
     <form 
     onSubmit={handleSubmit}
     className="flex w-full flex-col gap-4"
     >
         <div>
-            <h1>
-                Quickfield
+            <h1 className="text-2xl pb-2">
+                Sign in to Quickfield
             </h1>
-            <p>
-                Sign in to your Quickfield account
+            <p className="text-sm">
+                or <button className="text-blue-500 hover:cursor-pointer" onClick={() => navigate('/register')}>create an account</button>
             </p>
         </div>
 
@@ -98,7 +101,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
         <button
         type="submit"
         disabled={isLoading}
-        className="rounded-md bg-blue-600 p-3 font-medium text-white disabled:opacity-60"
+        className="rounded-md bg-blue-600 p-3 font-medium text-white disabled:opacity-60 hover:cursor-pointer"
         >
             {isLoading ? "Signing in..." : "Sign in"}
         </button>

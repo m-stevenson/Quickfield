@@ -1,20 +1,13 @@
 import { Routes, Route, Navigate } from "react-router";
-
+import AppLayout from "./components/layout/AppLayout";
 import LoginPage from "./features/auth/pages/LoginPage";
 import { useAuth } from "./features/auth/context/AuthContext";
 
 function Dashboard() {
-  const { employee, logout } = useAuth();
 
   return (
     <main className="p-8">
-      <h1 className="text-2xl font-semibold">Welcome {employee?.firstName}</h1>
-
-      <p>Role: {employee?.role}</p>
-
-      <button className="mt-4 rounded bg-gray-200 px-4 py-2" onClick={logout}>
-        Logout
-      </button>
+      <AppLayout />
     </main>
   );
 }
