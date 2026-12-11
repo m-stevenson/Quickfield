@@ -202,6 +202,7 @@ public class OrderServiceImpl implements OrderService {
                 order.getTitle(),
                 order.getDescription(),
                 order.getOrderState(),
+                order.getCustomer().getId(),
                 employeeId
         );
     }

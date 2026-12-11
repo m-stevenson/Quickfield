@@ -74,13 +74,24 @@ public class OrderServiceImplTest {
                     return order;
                 });
 
-        orderService.createOrder(orderRequest);
+        when(customerRepository.findByEmail("customer@test.ca"))
+                .thenReturn(Optional.empty());
+
+        when(customerRepository.save(any(Customer.class)))
+                .thenAnswer(invocation -> {
+                    Customer savedCustomer = invocation.getArgument(0);
+                    savedCustomer.setId(1L);
+                    return savedCustomer;
+                });
+
+        OrderResponse response = orderService.createOrder(orderRequest);
 
         verify(orderRepository)
                 .save(orderCaptor.capture());
 
         Order savedOrder = orderCaptor.getValue();
 
+        assertEquals(1L, response.customerId());
         assertEquals(1L, savedOrder.getId());
         assertEquals("Order 1", savedOrder.getTitle());
         assertEquals("order description", savedOrder.getDescription());
@@ -92,11 +103,15 @@ public class OrderServiceImplTest {
         List<Order> orders =
                 new ArrayList<>();
 
+        Customer customer1 = createCustomer(10L);
+        Customer customer2 = createCustomer(20L);
+
         orders.add(Order.builder()
                 .id(1L)
                 .title("Order 1")
                 .description("order 1 desc")
                 .orderState(OrderState.NEW)
+                .customer(customer1)
                 .build());
 
         orders.add(Order.builder()
@@ -104,6 +119,7 @@ public class OrderServiceImplTest {
                 .title("Order 2")
                 .description("order 2 desc")
                 .orderState(OrderState.NEW)
+                .customer(customer2)
                 .build());
 
         Pageable pageable = PageRequest.of(0, 10);
@@ -120,6 +136,8 @@ public class OrderServiceImplTest {
         verify(orderRepository)
                 .findAll(pageable);
 
+        assertEquals(10L, result.getContent().get(0).customerId());
+        assertEquals(20L, result.getContent().get(1).customerId());
         assertEquals(2, result.getTotalElements());
         assertEquals(1, result.getTotalPages());
         assertEquals(0, result.getNumber());
@@ -135,6 +153,7 @@ public class OrderServiceImplTest {
                 .id(1L)
                 .title("Order 1")
                 .orderState(OrderState.NEW)
+                .customer(createCustomer(10L))
                 .build();
 
         Pageable pageable = PageRequest.of(0, 10);
@@ -155,6 +174,7 @@ public class OrderServiceImplTest {
         verify(orderRepository, never())
                 .findAll(any(Pageable.class));
 
+        assertEquals(10L, result.getContent().get(0).customerId());
         assertEquals(1, result.getTotalElements());
         assertEquals(OrderState.NEW, result.getContent().get(0).orderState());
     }
@@ -209,10 +229,11 @@ public class OrderServiceImplTest {
                         ("email@test.ca")
                         ));
 
-        orderService.createOrder(request);
+        OrderResponse response = orderService.createOrder(request);
 
         verify(orderRepository).save(orderCaptor.capture());
 
+        assertEquals(customer.getId(), response.customerId());
         assertEquals(customer, orderCaptor.getValue().getCustomer());
 
         verify(customerRepository, never())
@@ -246,7 +267,7 @@ public class OrderServiceImplTest {
                         ("email@test.ca")
                 ));
 
-        orderService.createOrder(request);
+        OrderResponse response = orderService.createOrder(request);
 
         verify(orderRepository)
                 .save(orderCaptor.capture());
@@ -258,6 +279,7 @@ public class OrderServiceImplTest {
 
         Customer savedCustomer = customerCaptor.getValue();
 
+        assertEquals(savedCustomer.getId(), response.customerId());
         assertEquals("Title", savedOrder.getTitle());
         assertEquals(OrderState.NEW, savedOrder.getOrderState());
         assertEquals("email@test.ca", savedCustomer.getEmail());
@@ -315,6 +337,7 @@ public class OrderServiceImplTest {
                 .description("order desc")
                 .orderState(OrderState.ASSIGNED)
                 .assignedEmployee(employee)
+                .customer(createCustomer(10L))
                 .build();
 
         when(employeeRepository.findByEmail("employee@test.ca"))
@@ -331,18 +354,42 @@ public class OrderServiceImplTest {
         OrderResponse result =
                 orderService.updateOrderState(1L, state, "employee@test.ca");
 
+        assertEquals(10L, result.customerId());
         assertEquals(OrderState.IN_PROGRESS, result.orderState());
     }
 
     @Test
     void shouldDeleteOrder() {
 
+        Order order = Order.builder()
+                .id(1L)
+                .title("Order Title")
+                .description("order desc")
+                .orderState(OrderState.ASSIGNED)
+                .customer(createCustomer(10L))
+                .build();
+
         when(orderRepository.existsById(1L))
                 .thenReturn(true);
 
+        when(orderRepository.findById(1L))
+                .thenReturn(Optional.of(order));
+
         orderService.cancelOrder(1L);
 
+        verify(orderRepository, times(1)).existsById(1L);
         verify(orderRepository, times(1)).findById(1L);
+    }
+
+    private Customer createCustomer(Long id) {
+        return Customer.builder()
+                .id(id)
+                .firstName("Customer")
+                .lastName("Test")
+                .phone("555-555-0000")
+                .address("123 Street Ave")
+                .email("customer@test.ca")
+                .build();
     }
 
 }

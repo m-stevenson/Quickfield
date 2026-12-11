@@ -7,6 +7,7 @@ public record OrderResponse(
         String title,
         String description,
         OrderState orderState,
+        Long customerId,
         Long employeeId
 ) {
 }

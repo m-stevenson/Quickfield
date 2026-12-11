@@ -86,6 +86,8 @@ public class OrderServiceIT {
                 .findById(response.id())
                 .orElseThrow();
 
+        assertNotNull(response.customerId());
+        assertEquals(customer.getId(), response.customerId());
         assertEquals(customer.getId(), order.getCustomer().getId());
         assertEquals(OrderState.NEW, order.getOrderState());
     }
@@ -117,6 +119,7 @@ public class OrderServiceIT {
         Order retrievedOrder =
                 orderRepository.findById(response.id()).orElseThrow();
 
+        assertEquals(retrievedCustomer.getId(), response.customerId());
         assertEquals(initialCustomerCount, customerRepository.count());
         assertEquals(initialOrderCount + 1, orderRepository.count());
         assertEquals(retrievedCustomer.getId(), retrievedOrder.getCustomer().getId());
@@ -127,8 +130,11 @@ public class OrderServiceIT {
 
         CreateOrderRequest request = createOrderRequest();
 
+        OrderResponse createdOrder =
+                orderService.createOrder(request);
+
         Long orderId =
-                orderService.createOrder(request).id();
+                createdOrder.id();
 
         Employee employee = Employee.builder()
                 .firstName("Test")
@@ -148,9 +154,9 @@ public class OrderServiceIT {
         Order order =
                 orderRepository.findById(orderId).orElseThrow();
 
-        assertNotNull(order.getAssignedEmployee());
-        assertEquals(order.getId(), response.id());
-        assertEquals(employeeId, order.getAssignedEmployee().getId());
+        assertEquals(employeeId, response.employeeId());
+        assertEquals(createdOrder.customerId(), response.customerId());
+        assertEquals(order.getCustomer().getId(), response.customerId());
         assertEquals(OrderState.ASSIGNED, order.getOrderState());
     }
 

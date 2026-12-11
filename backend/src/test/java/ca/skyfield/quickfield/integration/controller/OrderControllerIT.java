@@ -93,7 +93,8 @@ public class OrderControllerIT {
                 .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.title").value("Leaky faucet"))
-                .andExpect(jsonPath("$.orderState").value("NEW"));
+                .andExpect(jsonPath("$.orderState").value("NEW"))
+                .andExpect(jsonPath("$.customerId").isNumber());
 
         assertEquals(1, orderRepository.count());
         assertEquals(1, customerRepository.count());
@@ -264,12 +265,31 @@ public class OrderControllerIT {
                 .build();
         employeeRepository.saveAndFlush(employee);
 
+        Customer customer = createCustomer();
+
+        Order order = Order.builder()
+                .title("Repair faucet")
+                .description("Leaky kitchen faucet")
+                .customer(customer)
+                .assignedEmployee(employee)
+                .orderState(OrderState.ASSIGNED)
+                .build();
+
+        orderRepository.saveAndFlush(order);
+
         String token = jwtUtil.generateToken(employee.getEmail());
 
         mockMvc.perform(get("/api/orders/my")
-                .header("Authorization", "Bearer " + token))
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content").isArray());
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].title")
+                        .value("Repair faucet"))
+                .andExpect(jsonPath("$.content[0].employeeId")
+                        .value(employee.getId()))
+                .andExpect(jsonPath("$.content[0].customerId")
+                        .value(customer.getId()));
     }
 
     @Test
@@ -306,7 +326,9 @@ public class OrderControllerIT {
                 .andExpect(jsonPath("$.content[0].orderState")
                         .value("NEW"))
                 .andExpect(jsonPath("$.totalElements")
-                        .value(1));
+                        .value(1))
+                .andExpect(jsonPath("$.content[0].customerId")
+                        .value(customer.getId()));
     }
 
     @Test
