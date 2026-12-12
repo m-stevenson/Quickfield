@@ -1,0 +1,16 @@
+export interface CustomerResponse {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  address: string;
+}
+
+export interface CustomersPageResponse {
+  content: CustomerResponse[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}
