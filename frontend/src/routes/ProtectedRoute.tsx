@@ -16,7 +16,7 @@ export default function ProtectedRoute({
     }
 
     if (allowedRoles && !allowedRoles.includes(employee!.role)) {
-        return <Navigate to="/unauthorized" replace />
+        return <Navigate to="/dashboard" replace />
     }
 
     return <Outlet />;
