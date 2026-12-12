@@ -1,0 +1,52 @@
+import { apiRequest } from "../../../api/client";
+import type { Order, OrderState, Page } from "../types";
+
+export function getMyOrders(
+  token: string,
+  page: number = 0,
+  size: number = 10,
+): Promise<Page<Order>> {
+  return apiRequest<Page<Order>>(
+    `orders/my?page=${page}&size=${size}`,
+    {},
+    token,
+  );
+}
+
+export function getAllOrders(
+  token: string,
+  page: number = 0,
+  size: number = 10,
+  state?: OrderState,
+): Promise<Page<Order>> {
+  const params = new URLSearchParams({
+    page: String(page),
+    size: String(size),
+    sort: "id,desc",
+  });
+
+  if (state) {
+    params.set("state", state);
+  }
+
+  return apiRequest<Page<Order>>(
+    `orders?${params.toString()}`,
+    {},
+    token,
+  );
+}
+
+export function assignOrder(
+  token: string,
+  orderId: number,
+  employeeId: number,
+) {
+  return apiRequest(
+    `orders/${orderId}/assign`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ employeeId }),
+    },
+    token,
+  );
+}
