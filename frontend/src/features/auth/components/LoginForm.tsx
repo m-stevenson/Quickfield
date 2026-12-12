@@ -56,7 +56,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
         {error && (
             <p
             role="alert"
-            className="rounded-md bg-red-50 p-3 text-sm text-red-700"
+            className="bg-red-50 p-3 text-sm text-red-700"
             >
                 {error}
             </p>
@@ -75,7 +75,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             disabled={isLoading}
-            className="rounded-md border border-gray-300 p-3"
+            className="border border-gray-300 p-3"
             placeholder="employee@example.com"
             />
         </div>
@@ -93,7 +93,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             disabled={isLoading}
-            className="rounded-md border border-gray-300 p-3"
+            className="border border-gray-300 p-3"
             placeholder="Enter your password"
             />
         </div>
@@ -101,7 +101,7 @@ export default function LoginForm({ onSuccess }: LoginFormProps) {
         <button
         type="submit"
         disabled={isLoading}
-        className="rounded-md bg-blue-600 p-3 font-medium text-white disabled:opacity-60 hover:cursor-pointer"
+        className="bg-blue-600 p-3 font-medium text-white disabled:opacity-60 hover:cursor-pointer"
         >
             {isLoading ? "Signing in..." : "Sign in"}
         </button>
