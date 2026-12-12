@@ -1,17 +1,18 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { getCurrentEmployee, loginRequest } from "../api/authApi";
-import type { Employee, LoginCredentials } from "../types";
+import type { Employee, LoginRequest } from "../types";
 import type { Role } from "../types";
+import { IS_DEMO_MODE } from "../../../config/environment";
 
 interface AuthContextType {
     employee: Employee | null;
     token: string | null;
     isAuthenticated: boolean;
-    login: (credentials: LoginCredentials) => Promise<void>;
+    login: (request: LoginRequest) => Promise<void>;
     logout: () => void;
 
     // Development preview options
-    enterPreview: () => void;
+    enterPreview: (role: Role) => void;
     setPreviewRole: (role: Role) => void;
     isPreviewMode: boolean;
 }
@@ -19,8 +20,8 @@ interface AuthContextType {
 // Development employee
 const previewEmployee: Employee = {
     id: -1,
-    firstName: "Jorjor",
-    lastName: "Employee",
+    firstName: "Bob",
+    lastName: "Smith",
     email: "demo@test.ca",
     phone: "555-000-0000",
     role: "EMPLOYEE",
@@ -44,23 +45,27 @@ export function AuthProvider({
     const isAuthenticated = 
     isPreviewMode || (employee !== null && token !== null);
 
-    function enterPreview() {
+    function enterPreview(role: Role) {
         if(!import.meta.env.DEV) return;
 
         setToken(null);
-        setEmployee(previewEmployee);
+        setEmployee({...previewEmployee, role});
         setIsPreviewMode(true);
     }
 
     function setPreviewRole(role: Role) {
-        if(!import.meta.env.DEV || !isPreviewMode) return;
+        if(!import.meta.env.DEV && !IS_DEMO_MODE || !isPreviewMode) return;
 
         setEmployee(current => current ? {...current, role} : current);
     }
 
-    async function login(credentials: LoginCredentials): Promise<void> {
+    async function login(request: LoginRequest): Promise<void> {
 
-        const accessToken = await loginRequest(credentials);
+        if(IS_DEMO_MODE){
+            throw new Error("Login is disabled in demo mode")
+        }
+
+        const accessToken = await loginRequest(request);
 
         const currentEmployee = await getCurrentEmployee(accessToken);
 
