@@ -1,20 +1,24 @@
-import { useAuth } from "../../features/auth/context/AuthContext";
-import PreviewRoleSwitcher from "../../features/auth/components/PreviewRoleSwitcher";
+import { CircleUser } from "lucide-react";
+import { useMyProfile } from "../../features/settings/hooks/useMyProfile";
 
 export default function Header() {
-  const { employee, logout } = useAuth();
+  const { data: employee } = useMyProfile();
 
   return (
-    <div>
-      <h1 className="text-2xl font-semibold">Welcome {employee?.firstName}</h1>
+    <header className="flex h-16 items-center justify-end border-b border-gray-200 px-6">
+      <div className="text-right">
+        <h2 className="text-lg font-semibold">
+          {employee?.firstName}
+        </h2>
 
-      <PreviewRoleSwitcher/>
+        <p className="text-xs font-medium text-gray-500">
+          {employee?.role}
+        </p>
+      </div>
 
-      <p>Role: {employee?.role}</p>
-
-      <button className="mt-4 rounded bg-gray-200 px-4 py-2" onClick={logout}>
-        Logout
-      </button>
-    </div>
+      <div className="p-2">
+        <CircleUser size={32} />
+      </div>
+    </header>
   );
 }
