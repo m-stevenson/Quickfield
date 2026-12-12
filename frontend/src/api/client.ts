@@ -1,3 +1,5 @@
+import { IS_DEMO_MODE, API_URL } from "../config/environment";
+
 export class ApiError extends Error {
     status: number;
     
@@ -16,6 +18,12 @@ export async function apiRequest<T>(
     options: RequestInit = {},
     token?: string
 ): Promise<T> {
+
+    // Ensure backend requests do not go through in demo mode
+    if(IS_DEMO_MODE) {
+        throw new Error("Backend requests are disabled in demo mode");
+    }
+
     const headers = new Headers(options.headers);
 
     if (options.body && !headers.has("Content-Type")) {
@@ -26,7 +34,7 @@ export async function apiRequest<T>(
         headers.set("Authorization", `Bearer ${token}`);
     }
 
-    const response = await fetch(`/api/${path}`, {
+    const response = await fetch(`${API_URL}/${path}`, {
         ...options,
         headers,
     });
