@@ -10,6 +10,8 @@ import AllOrdersPage from "../features/orders/pages/AllOrdersPage";
 import AllEmployeesPage from "../features/employees/pages/AllEmployeesPage";
 import AllCustomersPage from "../features/customers/pages/AllCustomersPage";
 import SettingsPage from "../features/settings/pages/SettingsPage";
+import RegisterPage from "../features/auth/pages/RegisterPage";
+import { IS_DEMO_MODE } from "../config/environment";
 
 export default function AppRoutes() {
   const { isAuthenticated } = useAuth();
@@ -20,6 +22,19 @@ export default function AppRoutes() {
         path="/login"
         element={
           isAuthenticated ? <Navigate to="/dashboard" replace /> : <LoginPage />
+        }
+      />
+
+      <Route
+        path="/register"
+        element={
+          isAuthenticated ? (
+            <Navigate to="/dashboard" replace />
+          ) : IS_DEMO_MODE ? (
+            <Navigate to="/login" replace />
+          ) : (
+            <RegisterPage />
+          )
         }
       />
 
