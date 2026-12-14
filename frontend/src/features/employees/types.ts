@@ -8,3 +8,11 @@ export interface Employee {
   phone: string;
   role: Role;
 }
+
+export interface CreateEmployeeRequest {
+  firstName: string;
+  lastName: string;
+  phone: string;
+  email: string;
+  password: string;
+}

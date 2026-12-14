@@ -1,4 +1,4 @@
-import type { Employee } from "../types";
+import type { CreateEmployeeRequest, Employee } from "../types";
 import type { Page } from "../../orders/types";
 
 export const mockEmployees: Employee[] = [
@@ -44,19 +44,41 @@ export const mockEmployees: Employee[] = [
   },
 ];
 
-export function getMockEmployeesPage(
-  page: number = 0,
-  size: number = 10,
-): Page<Employee> {
-  const employees = [...mockEmployees].sort(
-    (a, b) => a.id - b.id,
-  );
+export function getMockEmployeesPage(page = 0, size = 10): Page<Employee> {
+  const start = page * size;
+  const end = start + size;
 
   return {
-    content: employees.slice(page * size, (page + 1) * size),
-    totalElements: employees.length,
-    totalPages: Math.ceil(employees.length / size),
-    number: page,
+    content: mockEmployees.slice(start, end),
     size,
+    number: page,
+    totalElements: mockEmployees.length,
+    totalPages: Math.ceil(mockEmployees.length / size),
   };
+}
+
+export function createMockEmployee(request: CreateEmployeeRequest): Employee {
+  const existingEmployee = mockEmployees.find(
+    (employee) => employee.email === request.email,
+  );
+
+  if (existingEmployee) {
+    throw new Error("An employee with this email already exists.");
+  }
+
+  const employeeId =
+    Math.max(0, ...mockEmployees.map((employee) => employee.id)) + 1;
+
+  const employee: Employee = {
+    id: employeeId,
+    firstName: request.firstName,
+    lastName: request.lastName,
+    email: request.email,
+    phone: request.phone,
+    role: "EMPLOYEE",
+  };
+
+  mockEmployees.unshift(employee);
+
+  return employee;
 }
