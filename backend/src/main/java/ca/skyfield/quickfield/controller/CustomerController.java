@@ -1,5 +1,6 @@
 package ca.skyfield.quickfield.controller;
 
+import ca.skyfield.quickfield.dto.customer.CustomerRequest;
 import ca.skyfield.quickfield.dto.customer.CustomerResponse;
 import ca.skyfield.quickfield.dto.customer.UpdateCustomerRequest;
 import ca.skyfield.quickfield.service.CustomerServiceImpl;
@@ -48,6 +49,24 @@ public class CustomerController {
         Pageable pageable = PageRequest.of(page, size);
 
         return customerService.getAllCustomers(pageable);
+    }
+
+    @Operation(
+            summary = "Create a customer",
+            description = "Creates a customer. Requires ADMIN authorization"
+    )
+    @ApiResponse(responseCode = "201", description = "Customer created")
+    @ApiResponse(responseCode = "403", description = "Access forbidden")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<?> createCustomer(
+            @Valid @RequestBody CustomerRequest request
+    ) {
+
+        CustomerResponse customerResponse = customerService.createCustomer(request);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(customerResponse);
     }
 
     @Operation(
