@@ -1,4 +1,5 @@
-import type { CustomerResponse } from "../types";
+import type { CreateCustomerRequest, CustomerResponse } from "../types";
+import type { Page } from "../../orders/types";
 
 export const mockCustomers: CustomerResponse[] = [
   {
@@ -42,3 +43,47 @@ export const mockCustomers: CustomerResponse[] = [
     address: "15 Wellington Street",
   },
 ];
+
+export function createMockCustomer(
+  request: CreateCustomerRequest,
+): CustomerResponse {
+  const existingCustomer = mockCustomers.find(
+    (customer) => customer.email === request.email,
+  );
+
+  if (existingCustomer) {
+    throw new Error("A customer with this email already exists.");
+  }
+
+  const customerId =
+    Math.max(0, ...mockCustomers.map((customer) => customer.id)) + 1;
+
+  const customer: CustomerResponse = {
+    id: customerId,
+    firstName: request.firstName,
+    lastName: request.lastName,
+    email: request.email,
+    phone: request.phone,
+    address: request.address,
+  };
+
+  mockCustomers.unshift(customer);
+
+  return customer;
+}
+
+export function getMockCustomersPage(
+  page = 0,
+  size = 10
+): Page<CustomerResponse> {
+  const start = page * size;
+  const end = start + size;
+
+  return {
+    content: mockCustomers.slice(start, end),
+    size,
+    number: page,
+    totalElements: mockCustomers.length,
+    totalPages: Math.ceil(mockCustomers.length / size),
+  };
+}
