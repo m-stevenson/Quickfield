@@ -14,3 +14,11 @@ export interface CustomersPageResponse {
   number: number;
   size: number;
 }
+
+export interface CreateCustomerRequest {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  address: string;
+}
