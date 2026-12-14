@@ -1,5 +1,5 @@
 package ca.skyfield.quickfield.dto.auth;
 
-public record LoginResponse(
+public record AuthResponse(
         String token
 ) {}
