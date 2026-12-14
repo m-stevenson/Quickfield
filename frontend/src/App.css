@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
-button {
+@layer base {
+  button {
     cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
