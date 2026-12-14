@@ -76,9 +76,7 @@ export default function SettingsPage() {
               {employee.firstName} {employee.lastName}
             </h2>
 
-            <p className="text-xs font-medium text-gray-500">
-              {employee.role}
-            </p>
+            <p className="text-xs font-medium text-gray-500">{employee.role}</p>
           </div>
         </div>
 
@@ -92,10 +90,11 @@ export default function SettingsPage() {
             <button
               type="button"
               onClick={handleEdit}
-              className="flex cursor-pointer items-center gap-2
+              className="flex items-center gap-2
                         border border-gray-300 px-3 py-1.5
                          text-sm text-gray-600 transition-colors
-                         hover:bg-gray-50"
+                         hover:bg-gray-50 disabled:cursor-not-allowed"
+              disabled={employee.role === "EMPLOYEE"}
             >
               <Pencil size={14} />
               Edit
