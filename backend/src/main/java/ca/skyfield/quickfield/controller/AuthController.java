@@ -1,7 +1,7 @@
 package ca.skyfield.quickfield.controller;
 
 import ca.skyfield.quickfield.dto.auth.LoginRequest;
-import ca.skyfield.quickfield.dto.auth.LoginResponse;
+import ca.skyfield.quickfield.dto.auth.AuthResponse;
 import ca.skyfield.quickfield.dto.auth.RegisterRequest;
 import ca.skyfield.quickfield.model.Employee;
 import ca.skyfield.quickfield.model.enums.Role;
@@ -45,7 +45,7 @@ public class AuthController {
     @ApiResponse(responseCode = "400", description = "Invalid request")
     @ApiResponse(responseCode = "401", description = "Invalid credentials")
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> authenticateEmployee(
+    public ResponseEntity<AuthResponse> authenticateEmployee(
             @RequestBody @Valid LoginRequest loginRequest
     ) {
 
@@ -59,7 +59,7 @@ public class AuthController {
         UserDetails details = (UserDetails) authentication.getPrincipal();
         String token = jwtUtils.generateToken(details.getUsername());
 
-        return ResponseEntity.ok(new LoginResponse(token));
+        return ResponseEntity.ok(new AuthResponse(token));
     }
 
     @Operation(
@@ -90,9 +90,11 @@ public class AuthController {
 
         employeeRepository.save(employee);
 
+        String token = jwtUtils.generateToken(employee.getEmail());
+
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body("Employee registered successfully");
+                .body(new AuthResponse(token));
     }
 
     @Operation(
