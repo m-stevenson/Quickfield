@@ -56,7 +56,7 @@ export default function OrderDetailsModal({
 
       dialogRef.current?.close();
     } catch {
-      // Error is displayed below.
+      // 
     }
   }
 
@@ -158,12 +158,8 @@ export default function OrderDetailsModal({
           <div className="flex flex-col gap-3">
             <div>
               <h3 className="font-semibold">
-                Employee assignment
+                Assigned Employee
               </h3>
-
-              <p className="mt-1 text-sm text-gray-500">
-                Assign an employee to complete this work order.
-              </p>
             </div>
 
             <div className="relative flex items-center">

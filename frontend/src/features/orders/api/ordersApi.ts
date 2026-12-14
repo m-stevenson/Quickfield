@@ -1,5 +1,5 @@
 import { apiRequest } from "../../../api/client";
-import type { Order, OrderState, Page } from "../types";
+import type { Order, OrderState, Page, CreateOrderRequest } from "../types";
 
 export function getMyOrders(
   token: string,
@@ -49,4 +49,13 @@ export function assignOrder(
     },
     token,
   );
+}
+
+export function createOrder(
+  request: CreateOrderRequest
+): Promise<Order> {
+  return apiRequest<Order>("orders/public", {
+    method: "POST",
+    body: JSON.stringify(request),
+  });
 }

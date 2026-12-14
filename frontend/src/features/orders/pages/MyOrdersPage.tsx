@@ -27,8 +27,8 @@ export default function MyOrdersPage() {
       </div>
 
       {orders.length === 0 ? (
-        <div className="rounded-xl border bg-white p-8 text-center">
-          <p className="text-gray-600">You don't have any assigned orders.</p>
+        <div className="border border-gray-300 bg-white p-8 text-center">
+          <p className="text-gray-600">You don't have any assigned orders</p>
         </div>
       ) : (
         <div className="grid gap-2 lg:grid-cols-2">
@@ -40,7 +40,7 @@ export default function MyOrdersPage() {
 
       <div className="flex items-center justify-center gap-6 mt-4">
         <button
-          className="flex"
+          className="flex text-gray-500"
           disabled={page === 0}
           onClick={() => setPage((p) => p - 1)}
         >
@@ -53,7 +53,7 @@ export default function MyOrdersPage() {
         </span>
 
         <button
-        className="flex"
+        className="flex text-gray-500"
           disabled={page + 1 >= data.totalPages}
           onClick={() => setPage((p) => p + 1)}
         >

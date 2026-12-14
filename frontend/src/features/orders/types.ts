@@ -1,3 +1,5 @@
+import type { CustomerRequest } from "../customers/types";
+
 export type OrderState =
   | "NEW"
   | "ASSIGNED"
@@ -20,4 +22,10 @@ export interface Page<T> {
   totalPages: number;
   number: number;
   size: number;
+}
+
+export interface CreateOrderRequest {
+  title: string;
+  description: string;
+  customer: CustomerRequest;
 }

@@ -1,4 +1,5 @@
-import type { Order, OrderState, Page } from "../types";
+import type { Order, OrderState, Page, CreateOrderRequest } from "../types";
+import { mockCustomers } from "../../customers/mock/mockCustomers";
 
 export const mockOrders: Order[] = [
   {
@@ -100,3 +101,40 @@ export const mockOrdersPage = getMockOrdersPage(
   undefined,
   1,
 );
+
+export function createMockOrder(
+  request: CreateOrderRequest
+): Order {
+  let customer = mockCustomers.find(
+    (customer) => customer.email === request.customer.email
+  );
+
+  // Create customer if they don't already exist
+  if (!customer) {
+    const customerId =
+      Math.max(0, ...mockCustomers.map((c) => c.id)) + 1;
+
+    customer = {
+      id: customerId,
+      ...request.customer,
+    };
+
+    mockCustomers.unshift(customer);
+  }
+
+  const orderId =
+    Math.max(0, ...mockOrders.map((order) => order.id)) + 1;
+
+  const order: Order = {
+    id: orderId,
+    title: request.title,
+    description: request.description,
+    orderState: "NEW",
+    customerId: customer.id,
+    employeeId: null,
+  };
+
+  mockOrders.unshift(order);
+
+  return order;
+}
