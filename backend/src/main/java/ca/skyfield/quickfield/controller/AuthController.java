@@ -7,7 +7,6 @@ import ca.skyfield.quickfield.model.Employee;
 import ca.skyfield.quickfield.model.enums.Role;
 import ca.skyfield.quickfield.repository.EmployeeRepository;
 import ca.skyfield.quickfield.security.JwtUtil;
-import ca.skyfield.quickfield.service.EmployeeServiceImpl;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -34,7 +33,6 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final EmployeeRepository employeeRepository;
     private final PasswordEncoder encoder;
-    private final EmployeeServiceImpl employeeService;
     private final JwtUtil jwtUtils;
 
     @Operation(

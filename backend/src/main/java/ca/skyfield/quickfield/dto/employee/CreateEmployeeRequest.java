@@ -2,9 +2,6 @@ package ca.skyfield.quickfield.dto.employee;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-
-import java.util.List;
 
 public record CreateEmployeeRequest(
         @NotBlank(message = "First name is required")
