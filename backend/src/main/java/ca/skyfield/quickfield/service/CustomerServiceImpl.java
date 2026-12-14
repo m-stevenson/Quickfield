@@ -1,5 +1,6 @@
 package ca.skyfield.quickfield.service;
 
+import ca.skyfield.quickfield.dto.customer.CustomerRequest;
 import ca.skyfield.quickfield.dto.customer.CustomerResponse;
 import ca.skyfield.quickfield.dto.customer.UpdateCustomerRequest;
 import ca.skyfield.quickfield.model.Customer;
@@ -28,6 +29,29 @@ public class CustomerServiceImpl implements CustomerService {
 
         return customers.map(this::mapToCustomerResponse);
 
+    }
+
+    @Override
+    public CustomerResponse createCustomer(CustomerRequest request) {
+        log.info("Creating new customer {}", request);
+
+        if (customerRepository.existsByEmail(request.email())){
+            throw new IllegalStateException(
+                    "A customer with this email already exists"
+            );
+        }
+
+        Customer customer = Customer.builder()
+                .firstName(request.firstName())
+                .lastName(request.lastName())
+                .phone(request.phone())
+                .email(request.email())
+                .address(request.address())
+                .build();
+
+        customerRepository.save(customer);
+
+        return mapToCustomerResponse(customer);
     }
 
     @Override
