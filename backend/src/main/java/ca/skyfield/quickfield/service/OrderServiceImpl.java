@@ -1,5 +1,6 @@
 package ca.skyfield.quickfield.service;
 
+import ca.skyfield.quickfield.dto.customer.CustomerResponse;
 import ca.skyfield.quickfield.dto.order.CreateOrderRequest;
 import ca.skyfield.quickfield.dto.order.UpdateOrderRequest;
 import ca.skyfield.quickfield.dto.order.OrderResponse;
@@ -19,6 +20,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.Objects;
+
 @RequiredArgsConstructor
 @Service
 @Slf4j
@@ -27,6 +31,8 @@ public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
     private final CustomerRepository customerRepository;
     private final EmployeeRepository employeeRepository;
+
+    private final CustomerServiceImpl customerService;
 
     @Override
     public OrderResponse createOrder(CreateOrderRequest orderRequest) {
@@ -172,6 +178,31 @@ public class OrderServiceImpl implements OrderService {
         return orderRepository
                 .findByAssignedEmployeeId(employee.getId(), pageable)
                 .map(this::mapToOrderResponse);
+    }
+
+    @Override
+    public CustomerResponse getOrderCustomer(Long orderId, String email) {
+        log.info("Getting customer for order with id {}", orderId);
+
+        Employee employee = employeeRepository.findByEmail(email)
+                .orElseThrow(() -> new EntityNotFoundException("Employee not found"));
+
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new EntityNotFoundException("Order not found"));
+
+        Employee assignedEmployee = order.getAssignedEmployee();
+
+        if (assignedEmployee == null || !Objects.equals(
+                assignedEmployee.getId(),
+                employee.getId()
+        )) {
+            throw new EntityNotFoundException("Order not found");
+        }
+
+        Customer customer = order.getCustomer();
+
+        return customerService.mapToCustomerResponse(customer);
+
     }
 
     @Override

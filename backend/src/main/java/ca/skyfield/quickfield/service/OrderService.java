@@ -1,5 +1,6 @@
 package ca.skyfield.quickfield.service;
 
+import ca.skyfield.quickfield.dto.customer.CustomerResponse;
 import ca.skyfield.quickfield.dto.order.CreateOrderRequest;
 import ca.skyfield.quickfield.dto.order.UpdateOrderRequest;
 import ca.skyfield.quickfield.dto.order.OrderResponse;
@@ -12,6 +13,8 @@ public interface OrderService {
         OrderResponse createOrder(CreateOrderRequest orderRequest);
 
         Page<OrderResponse> getAllOrders(Pageable pageable, OrderState orderState);
+
+        CustomerResponse getOrderCustomer(Long orderId, String email);
 
         OrderResponse updateOrder(Long orderId, UpdateOrderRequest updateOrderRequest);
 
