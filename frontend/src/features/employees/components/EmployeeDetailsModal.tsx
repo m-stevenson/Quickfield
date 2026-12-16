@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { X, Mail, Phone, ShieldCheck } from "lucide-react";
+
 import type { Employee } from "../types";
 import EmployeeRoleBadge from "./EmployeeRoleBadge";
 
@@ -29,13 +30,19 @@ export default function EmployeeDetailsModal({
       ref={dialogRef}
       onClose={onClose}
       aria-labelledby="employee-dialog-title"
-      className="fixed inset-0 m-auto w-[calc(100%-2rem)]
-                 max-w-md border border-gray-200
-                 bg-white p-6 shadow-xl backdrop:bg-black/40"
+      className="fixed inset-0 m-auto
+                 w-[calc(100%-1.5rem)] max-w-md
+                 max-h-[90dvh] overflow-y-auto
+                 overscroll-contain border border-gray-200
+                 bg-white p-4 shadow-xl
+                 backdrop:bg-black/40 sm:p-6"
     >
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <h2 id="employee-dialog-title" className="text-lg font-semibold">
+      <div className="flex items-center justify-between gap-3">
+        <h2
+          id="employee-dialog-title"
+          className="min-w-0 text-lg font-semibold sm:text-xl"
+        >
           Employee details
         </h2>
 
@@ -43,75 +50,106 @@ export default function EmployeeDetailsModal({
           type="button"
           aria-label="Close employee details"
           onClick={handleClose}
-          className="cursor-pointer p-1
-                     text-gray-500 hover:bg-gray-100"
+          className="flex size-11 shrink-0 items-center
+                     justify-center text-gray-500
+                     hover:bg-gray-100"
         >
-          <X size={20} />
+          <X size={22} />
         </button>
       </div>
 
-      <div className="my-5 border-t border-gray-200" />
+      <div className="my-4 border-t border-gray-200 sm:my-5" />
 
       {/* Employee profile */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-start gap-3 sm:gap-4">
         <div
-          className="flex h-14 w-14 shrink-0
-                        items-center justify-center
-                         bg-blue-50
-                        text-lg font-semibold text-blue-600"
+          className="flex size-12 shrink-0
+                     items-center justify-center
+                     rounded-full bg-blue-50
+                     text-lg font-semibold text-blue-600
+                     sm:size-14"
         >
           {employee.firstName[0]}
           {employee.lastName[0]}
         </div>
 
-        <div className="flex-1">
-          <h3 className="font-semibold">
-            {employee.firstName} {employee.lastName}
-          </h3>
+        <div className="min-w-0 flex-1">
+          <div
+            className="flex flex-col items-start gap-2
+                       sm:flex-row sm:flex-wrap sm:items-center
+                       sm:justify-between"
+          >
+            <div className="min-w-0">
+              <h3 className="break-words font-semibold">
+                {employee.firstName} {employee.lastName}
+              </h3>
 
-          <p className="text-sm text-gray-500">Employee #{employee.id}</p>
+              <p className="mt-0.5 text-sm text-gray-500">
+                Employee #{employee.id}
+              </p>
+            </div>
+
+            <div className="shrink-0">
+              <EmployeeRoleBadge role={employee.role} />
+            </div>
+          </div>
         </div>
-
-        <EmployeeRoleBadge role={employee.role} />
       </div>
 
       <div className="my-5 border-t border-gray-200" />
 
       {/* Contact information */}
-      <h3 className="mb-4 text-sm font-semibold">Contact information</h3>
+      <h3 className="mb-4 text-sm font-semibold">
+        Contact information
+      </h3>
 
-      <div className="flex flex-col gap-5">
-        <div className="flex items-center gap-3">
-          <Mail size={18} className="text-gray-400" />
+      <div className="flex flex-col gap-4 sm:gap-5">
+        {/* Email */}
+        <div className="flex items-start gap-3">
+          <Mail
+            size={18}
+            className="mt-1 shrink-0 text-gray-400"
+          />
 
-          <div className="min-w-0">
-            <p className="text-xs text-gray-500">Email address</p>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-gray-500">
+              Email address
+            </p>
 
             <a
               href={`mailto:${employee.email}`}
-              className="break-all text-sm font-medium
-                         hover:text-blue-600"
+              className="mt-1 inline-block break-all
+                         text-sm font-medium hover:text-blue-600"
             >
               {employee.email}
             </a>
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Phone size={18} className="text-gray-400" />
+        {/* Phone */}
+        <div className="flex items-start gap-3">
+          <Phone
+            size={18}
+            className="mt-1 shrink-0 text-gray-400"
+          />
 
-          <div>
-            <p className="text-xs text-gray-500">Phone number</p>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-gray-500">
+              Phone number
+            </p>
 
             {employee.phone ? (
               <a
                 href={`tel:${employee.phone}`}
-                className="text-sm font-medium hover:text-blue-600"
+                className="mt-1 inline-block break-words
+                           text-sm font-medium hover:text-blue-600"
               >
                 {employee.phone}
               </a>
             ) : (
-              <p className="text-sm text-gray-500">Not provided</p>
+              <p className="mt-1 text-sm text-gray-500">
+                Not provided
+              </p>
             )}
           </div>
         </div>
@@ -120,13 +158,18 @@ export default function EmployeeDetailsModal({
       {/* Role information */}
       <div className="my-5 border-t border-gray-200" />
 
-      <div className="flex items-center gap-3">
-        <ShieldCheck size={18} className="text-gray-400" />
+      <div className="flex items-start gap-3">
+        <ShieldCheck
+          size={18}
+          className="mt-1 shrink-0 text-gray-400"
+        />
 
-        <div>
-          <p className="text-xs text-gray-500">Account role</p>
+        <div className="min-w-0">
+          <p className="text-xs text-gray-500">
+            Account role
+          </p>
 
-          <p className="text-sm font-medium capitalize">
+          <p className="mt-1 text-sm font-medium capitalize">
             {employee.role.toLowerCase()}
           </p>
         </div>

@@ -11,7 +11,7 @@ export default function OrderFilters({
   onStateChange,
 }: OrderFiltersProps) {
   return (
-    <div className="relative flex items-center">
+    <div className="relative flex w-full items-center sm:w-auto">
       <ListFilter
         size={16}
         className="pointer-events-none absolute left-3 text-gray-500"
@@ -27,10 +27,12 @@ export default function OrderFilters({
               : undefined,
           )
         }
-        className="cursor-pointer appearance-none
-                   border border-gray-300 bg-white py-2
-                   pl-9 pr-9 text-sm outline-none
-                   focus:border-blue-500"
+        className="min-h-11 w-full cursor-pointer
+                   appearance-none border border-gray-300
+                   bg-white py-2.5 pl-9 pr-9
+                   text-base outline-none
+                   focus:border-blue-500
+                   sm:min-w-44 sm:text-sm"
       >
         <option value="">All statuses</option>
         <option value="NEW">New</option>

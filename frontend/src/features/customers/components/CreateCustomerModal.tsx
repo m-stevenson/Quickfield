@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { X } from "lucide-react";
 
 import { useCreateCustomer } from "../hooks/useCreateCustomer";
@@ -9,8 +9,8 @@ interface CreateCustomerModalProps {
 }
 
 const inputClassName =
-  "w-full border border-gray-300 p-2.5 text-sm " +
-  "outline-none focus:border-blue-500";
+  "min-h-11 w-full min-w-0 border border-gray-300 " +
+  "p-3 text-base outline-none focus:border-blue-500 sm:text-sm";
 
 export default function CreateCustomerModal({
   onClose,
@@ -27,6 +27,13 @@ export default function CreateCustomerModal({
 
   const creation = useCreateCustomer();
 
+  const isFormValid =
+    !!customer.firstName.trim() &&
+    !!customer.lastName.trim() &&
+    !!customer.email.trim() &&
+    !!customer.phone.trim() &&
+    !!customer.address.trim();
+
   useEffect(() => {
     if (!dialogRef.current?.open) {
       dialogRef.current?.showModal();
@@ -35,7 +42,7 @@ export default function CreateCustomerModal({
 
   function updateCustomer(
     field: keyof CreateCustomerRequest,
-    value: string
+    value: string,
   ) {
     setCustomer((previous) => ({
       ...previous,
@@ -43,10 +50,10 @@ export default function CreateCustomerModal({
     }));
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (creation.isPending) {
+    if (creation.isPending || !isFormValid) {
       return;
     }
 
@@ -75,73 +82,77 @@ export default function CreateCustomerModal({
         }
       }}
       aria-labelledby="create-customer-dialog-title"
-      className="fixed inset-0 m-auto w-[calc(100%-2rem)]
-                 max-w-lg max-h-[90dvh] overflow-y-auto
-                 border border-gray-200 bg-white p-6
-                 shadow-xl backdrop:bg-black/40"
+      className="fixed inset-0 m-auto
+                 w-[calc(100%-1.5rem)] max-w-lg
+                 max-h-[90dvh] overflow-y-auto
+                 overscroll-contain border border-gray-200
+                 bg-white p-4 shadow-xl
+                 backdrop:bg-black/40 sm:p-6"
     >
       {/* Header */}
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2
-            id="create-customer-dialog-title"
-            className="text-xl font-semibold tracking-tight"
-          >
-            Create Customer
-          </h2>
-
-          <p className="mt-1 text-sm text-gray-500">
-            Add a new customer to your organization.
-          </p>
-        </div>
+      <div className="flex items-center justify-between gap-3">
+        <h2
+          id="create-customer-dialog-title"
+          className="min-w-0 text-lg font-semibold
+                     tracking-tight sm:text-xl"
+        >
+          Create Customer
+        </h2>
 
         <button
           type="button"
           aria-label="Close modal"
           disabled={creation.isPending}
           onClick={() => dialogRef.current?.close()}
-          className="cursor-pointer p-1 text-gray-500
+          className="flex size-11 shrink-0 items-center
+                     justify-center text-gray-500
                      hover:bg-gray-100 disabled:opacity-50"
         >
-          <X size={20} />
+          <X size={22} />
         </button>
       </div>
 
-      <div className="my-5 border-t border-gray-200" />
+      <div className="my-4 border-t border-gray-200 sm:my-5" />
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <fieldset
           disabled={creation.isPending}
-          className="grid grid-cols-2 gap-3"
+          className="grid min-w-0 grid-cols-1 gap-3
+                     sm:grid-cols-2"
         >
           {/* Customer information */}
           {(
             [
-              ["firstName", "First name", "text"],
-              ["lastName", "Last name", "text"],
-              ["email", "Email", "email"],
-              ["phone", "Phone", "tel"],
-              ["address", "Address", "text"],
+              ["firstName", "First name", "text", "given-name"],
+              ["lastName", "Last name", "text", "family-name"],
+              ["email", "Email", "email", "email"],
+              ["phone", "Phone", "tel", "tel"],
+              ["address", "Address", "text", "street-address"],
             ] as const
-          ).map(([field, label, type]) => (
+          ).map(([field, label, type, autoComplete]) => (
             <div
               key={field}
-              className={`flex flex-col gap-1 ${
+              className={`flex min-w-0 flex-col gap-1 ${
                 field === "firstName" || field === "lastName"
                   ? ""
-                  : "col-span-2"
+                  : "sm:col-span-2"
               }`}
             >
-              <label htmlFor={field} className="text-sm text-gray-500">
+              <label
+                htmlFor={`customer-${field}`}
+                className="text-sm font-medium text-gray-600"
+              >
                 {label}
               </label>
 
               <input
-                id={field}
+                id={`customer-${field}`}
+                name={field}
                 type={type}
+                autoComplete={autoComplete}
                 value={customer[field]}
-                onChange={(e) =>
-                  updateCustomer(field, e.target.value)
+                onChange={(event) =>
+                  updateCustomer(field, event.target.value)
                 }
                 className={inputClassName}
                 required
@@ -152,40 +163,45 @@ export default function CreateCustomerModal({
 
         {/* Error */}
         {creation.isError && (
-          <p role="alert" className="bg-red-50 p-3 text-sm text-red-600">
+          <p
+            role="alert"
+            className="break-words bg-red-50 p-3
+                       text-sm text-red-600"
+          >
             {creation.error.message}
           </p>
         )}
 
         {/* Footer */}
-        <div className="flex justify-end gap-3 border-t
-                        border-gray-200 pt-5">
+        <div
+          className="flex flex-col-reverse gap-2
+                     border-t border-gray-200 pt-4
+                     sm:flex-row sm:justify-end sm:gap-3 sm:pt-5"
+        >
           <button
             type="button"
             disabled={creation.isPending}
             onClick={() => dialogRef.current?.close()}
-            className="cursor-pointer border border-gray-300
-                       px-4 py-2.5 text-sm disabled:opacity-50"
+            className="min-h-11 w-full border border-gray-300
+                       px-4 py-2.5 text-sm font-medium
+                       hover:bg-gray-50 disabled:opacity-50
+                       sm:w-auto"
           >
             Cancel
           </button>
 
           <button
             type="submit"
-            disabled={
-              creation.isPending ||
-              !customer.firstName.trim() ||
-              !customer.lastName.trim() ||
-              !customer.email.trim() ||
-              !customer.phone.trim() ||
-              !customer.address.trim()
-            }
-            className="cursor-pointer bg-blue-600 px-4 py-2.5
-                       text-sm font-medium text-white
-                       hover:bg-blue-700 disabled:opacity-50
-                       disabled:cursor-not-allowed"
+            disabled={creation.isPending || !isFormValid}
+            className="min-h-11 w-full bg-blue-600
+                       px-4 py-2.5 text-sm font-medium
+                       text-white hover:bg-blue-700
+                       disabled:cursor-not-allowed
+                       disabled:opacity-50 sm:w-auto"
           >
-            {creation.isPending ? "Creating..." : "Create Customer"}
+            {creation.isPending
+              ? "Creating..."
+              : "Create Customer"}
           </button>
         </div>
       </form>

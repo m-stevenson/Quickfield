@@ -1,7 +1,12 @@
-import { useState } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Pencil } from "lucide-react";
 import { useMyProfile } from "../hooks/useMyProfile";
 import { useUpdateProfile } from "../hooks/useUpdateProfile";
+
+const inputClassName =
+  "min-h-11 w-full min-w-0 border border-gray-300 " +
+  "px-3 py-2.5 text-base outline-none focus:border-blue-500 " +
+  "focus:ring-1 focus:ring-blue-500 sm:text-sm";
 
 export default function SettingsPage() {
   const { data: employee, isLoading, isError } = useMyProfile();
@@ -27,10 +32,16 @@ export default function SettingsPage() {
     updateProfile.reset();
   }
 
-  async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!firstName.trim() || !lastName.trim()) return;
+    if (
+      updateProfile.isPending ||
+      !firstName.trim() ||
+      !lastName.trim()
+    ) {
+      return;
+    }
 
     try {
       await updateProfile.mutateAsync({
@@ -40,61 +51,77 @@ export default function SettingsPage() {
 
       setIsEditing(false);
     } catch {
-      // Error is displayed through updateProfile.isError
+      // Error displayed through updateProfile.isError
     }
   }
 
   if (isLoading) {
-    return <p>Loading profile...</p>;
+    return (
+      <p className="p-6 text-center text-sm text-gray-500">
+        Loading profile...
+      </p>
+    );
   }
 
   if (isError || !employee) {
-    return <p>Unable to load employee profile.</p>;
+    return (
+      <p className="text-sm text-red-600">
+        Unable to load employee profile.
+      </p>
+    );
   }
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex w-full min-w-0 max-w-3xl flex-col gap-4 sm:gap-6">
       {/* Page heading */}
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
+        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+          Settings
+        </h1>
       </div>
 
       {/* Profile card */}
-      <section className="border border-gray-200  bg-white p-6">
-        <div className="flex items-center gap-4">
+      <section className="min-w-0 border border-gray-200 bg-white p-4 sm:p-6">
+        <div className="flex items-center gap-3 sm:gap-4">
           <div
-            className="flex h-14 w-14 items-center justify-center
-                          rounded-full bg-blue-50 text-lg font-semibold
-                          text-blue-600"
+            className="flex size-12 shrink-0 items-center
+                       justify-center rounded-full bg-blue-50
+                       text-lg font-semibold text-blue-600
+                       sm:size-14"
           >
             {employee.firstName[0]}
             {employee.lastName[0]}
           </div>
 
-          <div>
-            <h2 className="text-lg font-semibold">
+          <div className="min-w-0 flex-1">
+            <h2 className="break-words text-base font-semibold sm:text-lg">
               {employee.firstName} {employee.lastName}
             </h2>
 
-            <p className="text-xs font-medium text-gray-500">{employee.role}</p>
+            <p className="mt-1 text-xs font-medium text-gray-500">
+              {employee.role}
+            </p>
           </div>
         </div>
 
-        <div className="my-6 border-t border-gray-200" />
+        <div className="my-5 border-t border-gray-200 sm:my-6" />
 
         {/* Section heading */}
-        <div className="mb-6 flex items-center justify-between">
-          <h3 className="font-semibold">Personal information</h3>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <h3 className="font-semibold">
+            Personal information
+          </h3>
 
           {!isEditing && (
             <button
               type="button"
               onClick={handleEdit}
-              className="flex items-center gap-2
-                        border border-gray-300 px-3 py-1.5
-                         text-sm text-gray-600 transition-colors
-                         hover:bg-gray-50 disabled:cursor-not-allowed"
               disabled={employee.role === "EMPLOYEE"}
+              className="flex min-h-11 shrink-0 items-center
+                         justify-center gap-2 border
+                         border-gray-300 px-3 py-2
+                         text-sm font-medium text-gray-600
+                         hover:bg-gray-50 disabled:opacity-50"
             >
               <Pencil size={14} />
               Edit
@@ -103,9 +130,9 @@ export default function SettingsPage() {
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <div className="grid min-w-0 grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
             {/* First name */}
-            <div className="flex flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1">
               <label
                 htmlFor={isEditing ? "firstName" : undefined}
                 className="text-sm text-gray-500"
@@ -116,24 +143,26 @@ export default function SettingsPage() {
               {isEditing ? (
                 <input
                   id="firstName"
+                  name="firstName"
                   autoComplete="given-name"
                   type="text"
                   required
                   value={firstName}
                   disabled={updateProfile.isPending}
-                  onChange={(event) => setFirstName(event.target.value)}
-                  className="border border-gray-300
-                             px-3 py-2 outline-none
-                             focus:border-blue-500 focus:ring-1
-                             focus:ring-blue-500"
+                  onChange={(event) =>
+                    setFirstName(event.target.value)
+                  }
+                  className={inputClassName}
                 />
               ) : (
-                <p className="text-sm font-medium">{employee.firstName}</p>
+                <p className="break-words text-sm font-medium">
+                  {employee.firstName}
+                </p>
               )}
             </div>
 
             {/* Last name */}
-            <div className="flex flex-col gap-1">
+            <div className="flex min-w-0 flex-col gap-1">
               <label
                 htmlFor={isEditing ? "lastName" : undefined}
                 className="text-sm text-gray-500"
@@ -144,32 +173,40 @@ export default function SettingsPage() {
               {isEditing ? (
                 <input
                   id="lastName"
+                  name="lastName"
                   autoComplete="family-name"
                   type="text"
                   required
                   value={lastName}
                   disabled={updateProfile.isPending}
-                  onChange={(event) => setLastName(event.target.value)}
-                  className="border border-gray-300
-                             px-3 py-2 outline-none
-                             focus:border-blue-500 focus:ring-1
-                             focus:ring-blue-500"
+                  onChange={(event) =>
+                    setLastName(event.target.value)
+                  }
+                  className={inputClassName}
                 />
               ) : (
-                <p className="text-sm font-medium">{employee.lastName}</p>
+                <p className="break-words text-sm font-medium">
+                  {employee.lastName}
+                </p>
               )}
             </div>
 
             {/* Email */}
-            <div className="flex flex-col gap-1">
-              <span className="text-sm text-gray-500">Email address</span>
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className="text-sm text-gray-500">
+                Email address
+              </span>
 
-              <p className="text-sm font-medium">{employee.email}</p>
+              <p className="break-all text-sm font-medium">
+                {employee.email}
+              </p>
             </div>
 
             {/* Role */}
-            <div className="flex flex-col gap-1">
-              <span className="text-sm text-gray-500">Role</span>
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className="text-sm text-gray-500">
+                Role
+              </span>
 
               <p className="text-sm font-medium capitalize">
                 {employee.role.toLowerCase()}
@@ -181,8 +218,8 @@ export default function SettingsPage() {
           {updateProfile.isError && (
             <p
               role="alert"
-              className="mt-4 bg-red-50 p-3
-                         text-sm text-red-700"
+              className="mt-4 break-words bg-red-50
+                         p-3 text-sm text-red-700"
             >
               Unable to save your changes.
             </p>
@@ -191,17 +228,18 @@ export default function SettingsPage() {
           {/* Edit actions */}
           {isEditing && (
             <div
-              className="mt-6 flex justify-end gap-3
-                            border-t border-gray-200 pt-4"
+              className="mt-6 flex flex-col-reverse gap-2
+                         border-t border-gray-200 pt-4
+                         sm:flex-row sm:justify-end sm:gap-3"
             >
               <button
                 type="button"
                 onClick={handleCancel}
                 disabled={updateProfile.isPending}
-                className="cursor-pointer border
-                           border-gray-300 px-4 py-2 text-sm
-                           font-medium hover:bg-gray-50
-                           disabled:opacity-50"
+                className="min-h-11 w-full border border-gray-300
+                           px-4 py-2.5 text-sm font-medium
+                           hover:bg-gray-50 disabled:opacity-50
+                           sm:w-auto"
               >
                 Cancel
               </button>
@@ -213,11 +251,14 @@ export default function SettingsPage() {
                   !firstName.trim() ||
                   !lastName.trim()
                 }
-                className="cursor-pointer bg-blue-600
-                           px-4 py-2 text-sm font-medium text-white
-                           hover:bg-blue-700 disabled:opacity-50"
+                className="min-h-11 w-full bg-blue-600
+                           px-4 py-2.5 text-sm font-medium
+                           text-white hover:bg-blue-700
+                           disabled:opacity-50 sm:w-auto"
               >
-                {updateProfile.isPending ? "Saving..." : "Save changes"}
+                {updateProfile.isPending
+                  ? "Saving..."
+                  : "Save changes"}
               </button>
             </div>
           )}
@@ -225,21 +266,26 @@ export default function SettingsPage() {
       </section>
 
       {/* Security card */}
-      <section className="border border-gray-200 bg-white p-6 mt-4">
+      <section className="min-w-0 border border-gray-200 bg-white p-4 sm:p-6">
         <h3 className="font-semibold">Security</h3>
 
         <div className="my-4 border-t border-gray-200" />
 
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-medium">Password</p>
-          </div>
+        <div
+          className="flex flex-col gap-3
+                     sm:flex-row sm:items-center
+                     sm:justify-between"
+        >
+          <p className="text-sm font-medium">
+            Password
+          </p>
 
           <button
             type="button"
             disabled
-            className="border border-gray-300 px-3 py-2
-                       text-sm font-medium disabled:opacity-50"
+            className="min-h-11 w-full border border-gray-300
+                       px-4 py-2.5 text-sm font-medium
+                       disabled:opacity-50 sm:w-auto"
           >
             Change password
           </button>

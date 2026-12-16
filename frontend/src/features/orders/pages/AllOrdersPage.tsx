@@ -48,52 +48,61 @@ export default function AllOrdersPage() {
       : 0;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
       {/* Page heading */}
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">All Orders</h1>
+        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+          All Orders
+        </h1>
       </div>
 
-      <div className="justify-between flex">
+      {/* Order count and action */}
+      <div
+        className="flex flex-col gap-3
+                   sm:flex-row sm:items-start
+                   sm:justify-between"
+      >
         {/* Order count */}
         <div
-          className="w-full max-w-xs
-                      border border-gray-200 bg-white p-5"
+          className="w-full border border-gray-200
+                     bg-white p-4 sm:max-w-xs sm:p-5"
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-medium text-gray-500">
               {state ? "Matching orders" : "Total orders"}
             </p>
 
-            <ClipboardList size={18} className="text-gray-400" />
+            <ClipboardList size={18} className="shrink-0 text-gray-400" />
           </div>
 
-          <p className="mt-2 text-3xl font-semibold">
+          <p className="mt-2 text-2xl font-semibold sm:text-3xl">
             {data?.totalElements ?? "—"}
           </p>
         </div>
 
         {/* Create order button */}
-        <div>
-          <button className="flex rounded-md bg-blue-600 p-2 pr-3 text-white font-semibold"
+        <button
+          type="button"
           onClick={() => setIsModalOpen(true)}
-          >
-            <Plus className="mr-1 mt-0.5" size={20} />
-            Create Order
-          </button>
-        </div>
+          className="flex bg-blue-600 p-2 pr-3 text-white 
+          font-semibold sm:w-auto w-full justify-center items-center"
+        >
+          <Plus size={20} className="mr-1 mt-0.5"/>
+          Create Order
+        </button>
       </div>
 
       {/* Orders directory */}
       <section
-        className="overflow-hidden
-                          border border-gray-200 bg-white"
+        className="min-w-0 overflow-hidden
+                   border border-gray-200 bg-white"
       >
-        {/* Table header */}
+        {/* Directory header */}
         <div
-          className="flex flex-wrap items-center
-                        justify-between gap-3 border-b
-                        border-gray-200 px-6 py-4"
+          className="flex flex-col gap-3 border-b
+                     border-gray-200 p-4
+                     sm:flex-row sm:items-center
+                     sm:justify-between sm:px-6"
         >
           <h2 className="font-semibold">Order directory</h2>
 
@@ -102,22 +111,24 @@ export default function AllOrdersPage() {
 
         {/* Loading state */}
         {isLoading && (
-          <div className="p-8 text-center text-sm text-gray-500">
+          <div className="p-6 text-center text-sm text-gray-500 sm:p-8">
             Loading orders...
           </div>
         )}
 
         {/* Error state */}
         {isError && (
-          <div className="flex flex-col items-center gap-3 p-8">
+          <div
+            className="flex flex-col items-center
+                       gap-3 p-6 text-center sm:p-8"
+          >
             <p className="text-sm text-red-600">Unable to retrieve orders.</p>
 
             <button
               type="button"
               onClick={() => refetch()}
-              className="cursor-pointer border
-                         border-gray-300 px-3 py-2
-                         text-sm hover:bg-gray-50"
+              className="min-h-11 border border-gray-300
+                         px-4 py-2 text-sm hover:bg-gray-50"
             >
               Try again
             </button>
@@ -128,7 +139,8 @@ export default function AllOrdersPage() {
         {!isLoading && !isError && data?.content.length === 0 && (
           <div
             className="flex flex-col items-center
-                            gap-2 p-12 text-gray-500"
+                       gap-2 p-6 text-center text-gray-500
+                       sm:p-12"
           >
             <ClipboardList size={32} />
 
@@ -144,9 +156,9 @@ export default function AllOrdersPage() {
               <button
                 type="button"
                 onClick={() => handleStateChange(undefined)}
-                className="mt-2 cursor-pointer text-sm
-                             font-medium text-blue-600
-                             hover:text-blue-700"
+                className="mt-2 min-h-11 px-3 text-sm
+                           font-medium text-blue-600
+                           hover:text-blue-700"
               >
                 Clear filters
               </button>
@@ -154,7 +166,7 @@ export default function AllOrdersPage() {
           </div>
         )}
 
-        {/* Orders table */}
+        {/* Responsive order directory */}
         {!isError && data && data.content.length > 0 && (
           <OrdersTable orders={data.content} onViewOrder={setSelectedOrder} />
         )}
@@ -162,11 +174,11 @@ export default function AllOrdersPage() {
         {/* Pagination */}
         {!isError && data && data.totalElements > 0 && (
           <div
-            className="flex flex-wrap items-center
-                          justify-between gap-3 border-t
-                          border-gray-200 px-6 py-4"
+            className="flex flex-col items-center gap-3
+                       border-t border-gray-200 p-4
+                       sm:flex-row sm:justify-between sm:px-6"
           >
-            <p className="text-sm text-gray-500">
+            <p className="text-center text-sm text-gray-500 sm:text-left">
               Showing {firstResult}–{lastResult} of {data.totalElements}
             </p>
 
@@ -179,16 +191,15 @@ export default function AllOrdersPage() {
                   setPage((previous) => Math.max(0, previous - 1));
                   setSelectedOrder(null);
                 }}
-                className="cursor-pointer border
-                           border-gray-200 p-2 hover:bg-gray-50
-                           disabled:cursor-not-allowed
-                           disabled:opacity-40"
+                className="flex size-11 items-center
+                           justify-center border border-gray-200
+                           hover:bg-gray-50 disabled:opacity-40"
               >
-                <ChevronLeft size={16} />
+                <ChevronLeft size={18} />
               </button>
 
-              <span className="text-sm text-gray-600">
-                {data.number + 1} / {data.totalPages}
+              <span className="whitespace-nowrap text-sm text-gray-600">
+                Page {data.number + 1} of {data.totalPages}
               </span>
 
               <button
@@ -199,12 +210,11 @@ export default function AllOrdersPage() {
                   setPage((previous) => previous + 1);
                   setSelectedOrder(null);
                 }}
-                className="cursor-pointer border
-                           border-gray-200 p-2 hover:bg-gray-50
-                           disabled:cursor-not-allowed
-                           disabled:opacity-40"
+                className="flex size-11 items-center
+                           justify-center border border-gray-200
+                           hover:bg-gray-50 disabled:opacity-40"
               >
-                <ChevronRight size={16} />
+                <ChevronRight size={18} />
               </button>
             </div>
           </div>
@@ -220,6 +230,7 @@ export default function AllOrdersPage() {
         />
       )}
 
+      {/* Create order modal */}
       {isModalOpen && (
         <CreateOrderModal onClose={() => setIsModalOpen(false)} />
       )}

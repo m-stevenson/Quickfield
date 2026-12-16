@@ -22,3 +22,11 @@ export interface CreateCustomerRequest {
   phone: string;
   address: string;
 }
+
+export interface UpdateCustomerRequest {
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+}

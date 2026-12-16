@@ -5,13 +5,15 @@ import { useAuth } from "../../auth/context/AuthContext";
 import { useCustomers } from "../hooks/useCustomers";
 import CustomersTable from "../components/CustomersTable";
 import CustomerDetailsModal from "../components/CustomerDetailsModal";
-import type { CustomerResponse } from "../types";
 import CreateCustomerModal from "../components/CreateCustomerModal";
+
+import type { CustomerResponse } from "../types";
 
 export default function CustomersPage() {
   const { employee } = useAuth();
 
   const [page, setPage] = useState(0);
+
   const [selectedCustomer, setSelectedCustomer] =
     useState<CustomerResponse | null>(null);
 
@@ -19,88 +21,115 @@ export default function CustomersPage() {
 
   const pageSize = 10;
 
-  const { data, isLoading, isError, isPlaceholderData, refetch } = useCustomers(
-    page,
-    pageSize,
-  );
+  const {
+    data,
+    isLoading,
+    isError,
+    isPlaceholderData,
+    refetch,
+  } = useCustomers(page, pageSize);
 
   if (employee?.role !== "ADMIN") {
     return <p>You do not have access to this page</p>;
   }
 
   const firstResult =
-    data && data.totalElements > 0 ? data.number * pageSize + 1 : 0;
+    data && data.content.length > 0
+      ? data.number * pageSize + 1
+      : 0;
 
-  const lastResult = data ? data.number * pageSize + data.content.length : 0;
+  const lastResult =
+    data && data.content.length > 0
+      ? data.number * pageSize + data.content.length
+      : 0;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
       {/* Page heading */}
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Customers</h1>
+        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+          Customers
+        </h1>
       </div>
 
-      <div className="flex justify-between">
+      {/* Customer count and action */}
+      <div
+        className="flex flex-col gap-3
+                   sm:flex-row sm:items-start
+                   sm:justify-between"
+      >
         {/* Customer count */}
         <div
-          className="w-full max-w-xs
-                      border border-gray-200 bg-white p-5"
+          className="w-full border border-gray-200
+                     bg-white p-4 sm:max-w-xs sm:p-5"
         >
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-medium text-gray-500">Total customers</p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-sm font-medium text-gray-500">
+              Total customers
+            </p>
 
-            <Users size={18} className="text-gray-400" />
+            <Users size={18} className="shrink-0 text-gray-400" />
           </div>
 
-          <p className="mt-2 text-3xl font-semibold">
-            {data?.totalElements ?? "-"}
+          <p className="mt-2 text-2xl font-semibold sm:text-3xl">
+            {data?.totalElements ?? "—"}
           </p>
         </div>
 
         {/* Create Customer button */}
-        <div>
-          <button className="flex rounded-md bg-blue-600 p-2 pr-3 text-white font-semibold"
+        <button
+          type="button"
           onClick={() => setIsModalOpen(true)}
-          >
-            <Plus className="mr-1 mt-0.5" size={20} />
-            Add Customer
-          </button>
-        </div>
+          className="flex bg-blue-600 p-2 pr-3 text-white 
+          font-semibold sm:w-auto w-full justify-center items-center"
+        >
+          <Plus size={20} className="mr-1 mt-0.5"/>
+          Add Customer
+        </button>
       </div>
 
       {/* Customer directory */}
       <section
-        className="overflow-hidden
-                          border border-gray-200 bg-white"
+        className="min-w-0 overflow-hidden
+                   border border-gray-200 bg-white"
       >
+        {/* Directory heading */}
         <div
-          className="flex items-center justify-between
-                        border-b border-gray-200 px-6 py-4"
+          className="flex flex-wrap items-center justify-between
+                     gap-2 border-b border-gray-200
+                     p-4 sm:px-6"
         >
-          <h2 className="font-semibold">Customer directory</h2>
+          <h2 className="font-semibold">
+            Customer directory
+          </h2>
 
           <span className="text-sm text-gray-500">
             {data?.totalElements ?? "—"} customers
           </span>
         </div>
 
-        {/* Loading */}
+        {/* Loading state */}
         {isLoading && (
-          <div className="p-8 text-center text-sm text-gray-500">
+          <div className="p-6 text-center text-sm text-gray-500 sm:p-8">
             Loading customers...
           </div>
         )}
 
-        {/* Error */}
+        {/* Error state */}
         {isError && (
-          <div className="flex flex-col items-center gap-3 p-8">
-            <p className="text-sm text-red-600">Unable to retrieve customers</p>
+          <div
+            className="flex flex-col items-center
+                       gap-3 p-6 text-center sm:p-8"
+          >
+            <p className="text-sm text-red-600">
+              Unable to retrieve customers.
+            </p>
 
             <button
+              type="button"
               onClick={() => refetch()}
-              className="cursor-pointer border
-                         border-gray-300 px-3 py-2 text-sm
-                         hover:bg-gray-50"
+              className="min-h-11 border border-gray-300
+                         px-4 py-2 text-sm hover:bg-gray-50"
             >
               Try again
             </button>
@@ -111,15 +140,18 @@ export default function CustomersPage() {
         {!isLoading && !isError && data?.content.length === 0 && (
           <div
             className="flex flex-col items-center
-                            gap-2 p-12 text-gray-500"
+                       gap-2 p-6 text-center text-gray-500
+                       sm:p-12"
           >
             <Users size={32} />
 
-            <p className="font-medium">No customers found</p>
+            <p className="font-medium">
+              No customers found
+            </p>
           </div>
         )}
 
-        {/* Customer table */}
+        {/* Responsive customer directory */}
         {!isError && data && data.content.length > 0 && (
           <CustomersTable
             customers={data.content}
@@ -130,11 +162,11 @@ export default function CustomersPage() {
         {/* Pagination */}
         {!isError && data && data.totalElements > 0 && (
           <div
-            className="flex flex-wrap items-center
-                          justify-between gap-3 border-t
-                          border-gray-200 px-6 py-4"
+            className="flex flex-col items-center gap-3
+                       border-t border-gray-200 p-4
+                       sm:flex-row sm:justify-between sm:px-6"
           >
-            <p className="text-sm text-gray-500">
+            <p className="text-center text-sm text-gray-500 sm:text-left">
               Showing {firstResult}–{lastResult} of {data.totalElements}
             </p>
 
@@ -144,45 +176,50 @@ export default function CustomersPage() {
                 aria-label="Previous page"
                 disabled={page === 0 || isPlaceholderData}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
-                className="cursor-pointer border
-                           border-gray-200 p-2 hover:bg-gray-50
-                           disabled:cursor-not-allowed
-                           disabled:opacity-40"
+                className="flex size-11 items-center
+                           justify-center border border-gray-200
+                           hover:bg-gray-50 disabled:opacity-40"
               >
-                <ChevronLeft size={16} />
+                <ChevronLeft size={18} />
               </button>
 
-              <span className="text-sm text-gray-600">
-                {data.number + 1} / {data.totalPages}
+              <span className="whitespace-nowrap text-sm text-gray-600">
+                Page {data.number + 1} of {data.totalPages}
               </span>
 
               <button
                 type="button"
                 aria-label="Next page"
-                disabled={isPlaceholderData || page + 1 >= data.totalPages}
+                disabled={
+                  isPlaceholderData ||
+                  page + 1 >= data.totalPages
+                }
                 onClick={() => setPage((p) => p + 1)}
-                className="cursor-pointer border
-                           border-gray-200 p-2 hover:bg-gray-50
-                           disabled:cursor-not-allowed
-                           disabled:opacity-40"
+                className="flex size-11 items-center
+                           justify-center border border-gray-200
+                           hover:bg-gray-50 disabled:opacity-40"
               >
-                <ChevronRight size={16} />
+                <ChevronRight size={18} />
               </button>
             </div>
           </div>
         )}
       </section>
 
-      {/* Customer details */}
+      {/* Customer details modal */}
       {selectedCustomer && (
         <CustomerDetailsModal
+          key={selectedCustomer.id}
           customer={selectedCustomer}
           onClose={() => setSelectedCustomer(null)}
         />
       )}
 
+      {/* Create customer modal */}
       {isModalOpen && (
-        <CreateCustomerModal onClose={() => setIsModalOpen(false)} />
+        <CreateCustomerModal
+          onClose={() => setIsModalOpen(false)}
+        />
       )}
     </div>
   );

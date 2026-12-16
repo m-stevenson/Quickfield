@@ -13,22 +13,39 @@ export default function PreviewRoleSwitcher() {
   }
 
   return (
-    <div className="flex mt-2">
-        <div className="relative inline-block">
-          <select
-            aria-label="Preview role"
-            value={employee?.role ?? "EMPLOYEE"}
-            onChange={(event) => setPreviewRole(event.target.value as Role)}
-            className="appearance-none rounded border border-gray-300 bg-white text-sm p-2 pr-7"
-          >
-            {roles.map((role) => (
-              <option key={role} value={role}>
-                {role}
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="absolute pointer-events-none right-2 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500"/>
-        </div>
+    <div className="mt-2 px-3 pb-2">
+      <label
+        className="mb-1.5 block text-xs font-medium text-gray-500"
+      >
+        Preview role
+      </label>
+
+      <div className="relative w-full">
+        <select
+          aria-label="Preview role"
+          value={employee?.role ?? "EMPLOYEE"}
+          onChange={(event) =>
+            setPreviewRole(event.target.value as Role)
+          }
+          className="min-h-11 w-full cursor-pointer appearance-none
+                     rounded border border-gray-300 bg-white
+                     py-2 pl-3 pr-9 text-base
+                     outline-none focus:border-blue-500
+                     sm:text-sm"
+        >
+          {roles.map((role) => (
+            <option key={role} value={role}>
+              {role}
+            </option>
+          ))}
+        </select>
+
+        <ChevronDown
+          className="pointer-events-none absolute right-3
+                     top-1/2 size-4 -translate-y-1/2
+                     text-gray-500"
+        />
+      </div>
     </div>
   );
 }
