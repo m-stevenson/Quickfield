@@ -73,7 +73,7 @@ export default function CustomerDetailsModal({
         </div>
 
         <div className="min-w-0 flex-1">
-          <h3 className="break-words font-semibold">
+          <h3 className="wrap-break-word font-semibold">
             {customer.firstName} {customer.lastName}
           </h3>
 
@@ -128,7 +128,7 @@ export default function CustomerDetailsModal({
             {customer.phone ? (
               <a
                 href={`tel:${customer.phone}`}
-                className="mt-1 inline-block break-words
+                className="mt-1 inline-block wrap-break-word
                            text-sm font-medium hover:text-blue-600"
               >
                 {customer.phone}
@@ -154,7 +154,7 @@ export default function CustomerDetailsModal({
             </p>
 
             <p
-              className="mt-1 whitespace-pre-wrap break-words
+              className="mt-1 whitespace-pre-wrap wrap-break-word
                          text-sm font-medium leading-relaxed"
             >
               {customer.address || "Not provided"}

@@ -80,7 +80,7 @@ export default function EmployeeDetailsModal({
                        sm:justify-between"
           >
             <div className="min-w-0">
-              <h3 className="break-words font-semibold">
+              <h3 className="wrap-break-word font-semibold">
                 {employee.firstName} {employee.lastName}
               </h3>
 
@@ -141,7 +141,7 @@ export default function EmployeeDetailsModal({
             {employee.phone ? (
               <a
                 href={`tel:${employee.phone}`}
-                className="mt-1 inline-block break-words
+                className="mt-1 inline-block wrap-break-word
                            text-sm font-medium hover:text-blue-600"
               >
                 {employee.phone}

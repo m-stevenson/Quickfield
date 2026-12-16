@@ -65,7 +65,7 @@ export default function CustomersTable({
                     </div>
 
                     <div className="min-w-0">
-                      <p className="break-words font-medium text-gray-900">
+                      <p className="wrap-break-word font-medium text-gray-900">
                         {customer.firstName} {customer.lastName}
                       </p>
 
@@ -90,7 +90,7 @@ export default function CustomersTable({
 
                 {/* Address */}
                 <td className="px-6 py-4 text-gray-600">
-                  <p className="max-w-xs break-words">
+                  <p className="max-w-xs wrap-break-word">
                     {customer.address}
                   </p>
                 </td>
@@ -140,7 +140,7 @@ export default function CustomersTable({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <h3 className="break-words font-semibold text-gray-900">
+                  <h3 className="wrap-break-word font-semibold text-gray-900">
                     {customer.firstName} {customer.lastName}
                   </h3>
 
@@ -169,7 +169,7 @@ export default function CustomersTable({
                     className="mt-0.5 shrink-0 text-gray-400"
                   />
 
-                  <p className="min-w-0 break-words text-sm text-gray-600">
+                  <p className="min-w-0 wrap-break-word text-sm text-gray-600">
                     {customer.phone || "Not provided"}
                   </p>
                 </div>
@@ -180,7 +180,7 @@ export default function CustomersTable({
                     className="mt-0.5 shrink-0 text-gray-400"
                   />
 
-                  <p className="min-w-0 break-words text-sm text-gray-600">
+                  <p className="min-w-0 wrap-break-word text-sm text-gray-600">
                     {customer.address || "Not provided"}
                   </p>
                 </div>
