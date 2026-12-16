@@ -92,7 +92,7 @@ public class CustomerServiceImpl implements CustomerService {
         return mapToCustomerResponse(savedCustomer);
     }
 
-    private CustomerResponse mapToCustomerResponse(Customer customer){
+    public CustomerResponse mapToCustomerResponse(Customer customer){
         return new CustomerResponse(
                 customer.getId(),
                 customer.getFirstName(),
