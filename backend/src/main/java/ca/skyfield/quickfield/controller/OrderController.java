@@ -1,5 +1,6 @@
 package ca.skyfield.quickfield.controller;
 
+import ca.skyfield.quickfield.dto.customer.CustomerResponse;
 import ca.skyfield.quickfield.dto.order.AssignOrderRequest;
 import ca.skyfield.quickfield.dto.order.CreateOrderRequest;
 import ca.skyfield.quickfield.dto.order.UpdateOrderRequest;
@@ -168,6 +169,29 @@ public class OrderController {
 
         return ResponseEntity.ok(
                 orderService.getOrdersForEmployee(email, pageable)
+        );
+    }
+
+
+    @Operation(
+            summary = "Get an order's customer details",
+            description = "Gets a customer's details from an order. " +
+                    "Allows an employee to see customer information through an order assigned to them" +
+                    "Requires an authenticated employee to be signed in"
+    )
+    @ApiResponse(responseCode = "200", description = "Customer data retrieved")
+    @ApiResponse(responseCode = "403", description = "Access forbidden")
+    @GetMapping("/{orderId}/customer")
+    public ResponseEntity<CustomerResponse> getOrderCustomer(
+            @PathVariable Long orderId,
+            Authentication authentication
+    ) {
+
+        return ResponseEntity.ok().body(
+                orderService.getOrderCustomer(
+                        orderId,
+                        authentication.getName()
+                )
         );
     }
 
