@@ -8,7 +8,7 @@ export const mockOrders: Order[] = [
     title: "Kitchen faucet repair",
     description: "Water leaking underneath the kitchen sink",
     orderState: "ASSIGNED",
-    customerId: 10,
+    customerId: 1,
     employeeId: 1,
   },
   {
@@ -16,7 +16,7 @@ export const mockOrders: Order[] = [
     title: "Heating system inspection",
     description: "Heating system is not maintaining temperature",
     orderState: "IN_PROGRESS",
-    customerId: 11,
+    customerId: 2,
     employeeId: 1,
   },
   {
@@ -24,7 +24,7 @@ export const mockOrders: Order[] = [
     title: "Bathroom sink replacement",
     description: "Replace the damaged bathroom sink",
     orderState: "COMPLETED",
-    customerId: 12,
+    customerId: 3,
     employeeId: 1,
   },
   {
@@ -32,7 +32,7 @@ export const mockOrders: Order[] = [
     title: "Electrical panel inspection",
     description: "Inspect electrical panel for recurring outages",
     orderState: "NEW",
-    customerId: 13,
+    customerId: 3,
     employeeId: null,
   },
   {
@@ -40,7 +40,7 @@ export const mockOrders: Order[] = [
     title: "Water heater replacement",
     description: "Replace existing defective water heater",
     orderState: "ASSIGNED",
-    customerId: 14,
+    customerId: 5,
     employeeId: 2,
   },
   {
@@ -48,7 +48,7 @@ export const mockOrders: Order[] = [
     title: "Exterior pipe repair",
     description: "Repair damaged exterior water pipe",
     orderState: "NEW",
-    customerId: 15,
+    customerId: 4,
     employeeId: null,
   },
   {
@@ -56,7 +56,7 @@ export const mockOrders: Order[] = [
     title: "Air conditioning maintenance",
     description: "Perform seasonal maintenance",
     orderState: "IN_PROGRESS",
-    customerId: 16,
+    customerId: 3,
     employeeId: 3,
   },
   {
@@ -64,7 +64,7 @@ export const mockOrders: Order[] = [
     title: "Drain inspection",
     description: "Inspect clogged drain in powder room",
     orderState: "NEW",
-    customerId: 17,
+    customerId: 1,
     employeeId: null,
   },
   {
@@ -72,7 +72,7 @@ export const mockOrders: Order[] = [
     title: "Bathroom faucet repair",
     description: "Water leaking in bathtub",
     orderState: "ASSIGNED",
-    customerId: 10,
+    customerId: 2,
     employeeId: 1,
   },
   {
@@ -80,7 +80,7 @@ export const mockOrders: Order[] = [
     title: "A/C system inspection",
     description: "A/C system is not cooling",
     orderState: "IN_PROGRESS",
-    customerId: 11,
+    customerId: 4,
     employeeId: 1,
   },
   {
@@ -88,7 +88,7 @@ export const mockOrders: Order[] = [
     title: "Bathroom sink replacement",
     description: "Replace the damaged bathroom sink",
     orderState: "COMPLETED",
-    customerId: 12,
+    customerId: 4,
     employeeId: 1,
   },
   {
@@ -96,7 +96,7 @@ export const mockOrders: Order[] = [
     title: "Light bulb inspection",
     description: "Inspect light bulb for recurring outages",
     orderState: "NEW",
-    customerId: 13,
+    customerId: 2,
     employeeId: null,
   },
   {
@@ -104,7 +104,7 @@ export const mockOrders: Order[] = [
     title: "Water heater replacement",
     description: "Replace existing defective water heater",
     orderState: "ASSIGNED",
-    customerId: 14,
+    customerId: 1,
     employeeId: 2,
   },
   {
@@ -112,7 +112,7 @@ export const mockOrders: Order[] = [
     title: "Exterior drain repair",
     description: "Repair damaged exterior water pipe",
     orderState: "NEW",
-    customerId: 15,
+    customerId: 3,
     employeeId: null,
   },
   {
@@ -120,7 +120,7 @@ export const mockOrders: Order[] = [
     title: "Air conditioning maintenance",
     description: "Perform seasonal cleaning",
     orderState: "IN_PROGRESS",
-    customerId: 16,
+    customerId: 2,
     employeeId: 3,
   },
   {
@@ -128,7 +128,7 @@ export const mockOrders: Order[] = [
     title: "Drain inspection",
     description: "Customer cancelled the appointment",
     orderState: "NEW",
-    customerId: 17,
+    customerId: 1,
     employeeId: null,
   },
 ];
@@ -164,8 +164,8 @@ export function createMockOrder(request: CreateOrderRequest): Order {
 
   // Create customer if they don't already exist
   const customer: CustomerResponse = existingCustomer ?? {
-    id: Math.max(0, ...mockCustomers.map((customer) => customer.id)) +1,
-    ...request.customer
+    id: Math.max(0, ...mockCustomers.map((customer) => customer.id)) + 1,
+    ...request.customer,
   };
 
   if (!existingCustomer) {
@@ -186,4 +186,24 @@ export function createMockOrder(request: CreateOrderRequest): Order {
   mockOrders.unshift(order);
 
   return order;
+}
+
+export function getMockOrderCustomer(orderId: number): CustomerResponse {
+  const order = mockOrders.find((order) => order.id === orderId);
+
+  if (!order) {
+    throw new Error(`Order #${orderId} not found`);
+  }
+
+  const customer = mockCustomers.find(
+    (customer) => customer.id === order.customerId,
+  );
+
+  if (!customer) {
+    throw new Error(
+      `Customer #${order.customerId} not found for order #${orderId}`,
+    );
+  }
+
+  return customer;
 }

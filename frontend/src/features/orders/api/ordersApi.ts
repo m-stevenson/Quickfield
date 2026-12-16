@@ -1,5 +1,6 @@
 import { apiRequest } from "../../../api/client";
 import type { Order, OrderState, Page, CreateOrderRequest } from "../types";
+import type { CustomerResponse } from "../../customers/types";
 
 export function getMyOrders(
   token: string,
@@ -58,4 +59,15 @@ export function createOrder(
     method: "POST",
     body: JSON.stringify(request),
   });
+}
+
+export function getOrderCustomer(
+  token: string,
+  orderId: number
+): Promise<CustomerResponse>{
+  return apiRequest<CustomerResponse>(
+    `orders/${orderId}/customer`,
+    {},
+    token
+  );
 }

@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { useMyOrders } from "../hooks/useMyOrders";
 import OrderCard from "../components/OrderCard";
-import {
-  ClipboardList,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import { ClipboardList, ChevronLeft, ChevronRight } from "lucide-react";
+import type { Order } from "../types";
+import OrderDetailsModal from "../components/OrderDetailsModal";
 
 export default function MyOrdersPage() {
   const [page, setPage] = useState(0);
+
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
   const { data, isPending, isError, error } = useMyOrders(page);
 
@@ -22,7 +22,7 @@ export default function MyOrdersPage() {
 
   if (isError) {
     return (
-      <p className="break-words text-sm text-red-600">
+      <p className="wrap-break-word text-sm text-red-600">
         Unable to load orders: {error.message}
       </p>
     );
@@ -34,7 +34,7 @@ export default function MyOrdersPage() {
     <div className="min-w-0 space-y-4 sm:space-y-6">
       {/* Page heading */}
       <div>
-        <h1 className="text-xl font-semibold text-gray-900 sm:text-2xl">
+        <h1 className="text-xl font-semibold text-gray-900 sm:text-2xl text-center lg:text-left">
           My Work Orders
         </h1>
       </div>
@@ -59,7 +59,11 @@ export default function MyOrdersPage() {
                      xl:grid-cols-2 xl:gap-4"
         >
           {orders.map((order) => (
-            <OrderCard key={order.id} order={order} />
+            <OrderCard
+              key={order.id}
+              order={order}
+              onViewOrder={setSelectedOrder}
+            />
           ))}
         </div>
       )}
@@ -77,9 +81,7 @@ export default function MyOrdersPage() {
                      hover:bg-gray-100 disabled:opacity-40
                      sm:px-3"
           disabled={page === 0}
-          onClick={() =>
-            setPage((previous) => Math.max(0, previous - 1))
-          }
+          onClick={() => setPage((previous) => Math.max(0, previous - 1))}
         >
           <ChevronLeft size={20} />
 
@@ -105,6 +107,14 @@ export default function MyOrdersPage() {
           <ChevronRight size={20} />
         </button>
       </div>
+
+      {selectedOrder && (
+        <OrderDetailsModal
+          key={selectedOrder.id}
+          order={selectedOrder}
+          onClose={() => setSelectedOrder(null)}
+        />
+      )}
     </div>
   );
 }
