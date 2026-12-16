@@ -94,7 +94,7 @@ export default function SettingsPage() {
           </div>
 
           <div className="min-w-0 flex-1">
-            <h2 className="break-words text-base font-semibold sm:text-lg">
+            <h2 className="wrap-break-word text-base font-semibold sm:text-lg">
               {employee.firstName} {employee.lastName}
             </h2>
 
@@ -155,7 +155,7 @@ export default function SettingsPage() {
                   className={inputClassName}
                 />
               ) : (
-                <p className="break-words text-sm font-medium">
+                <p className="wrap-break-word text-sm font-medium">
                   {employee.firstName}
                 </p>
               )}
@@ -185,7 +185,7 @@ export default function SettingsPage() {
                   className={inputClassName}
                 />
               ) : (
-                <p className="break-words text-sm font-medium">
+                <p className="wrap-break-word text-sm font-medium">
                   {employee.lastName}
                 </p>
               )}
@@ -218,7 +218,7 @@ export default function SettingsPage() {
           {updateProfile.isError && (
             <p
               role="alert"
-              className="mt-4 break-words bg-red-50
+              className="mt-4 wrap-break-word bg-red-50
                          p-3 text-sm text-red-700"
             >
               Unable to save your changes.

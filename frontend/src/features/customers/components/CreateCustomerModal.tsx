@@ -165,7 +165,7 @@ export default function CreateCustomerModal({
         {creation.isError && (
           <p
             role="alert"
-            className="break-words bg-red-50 p-3
+            className="wrap-break-word bg-red-50 p-3
                        text-sm text-red-600"
           >
             {creation.error.message}

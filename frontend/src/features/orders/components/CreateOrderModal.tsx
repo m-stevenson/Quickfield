@@ -403,7 +403,7 @@ export default function CreateOrderModal({
                              border border-gray-200
                              bg-gray-50 p-3 text-sm"
                 >
-                  <p className="break-words font-medium">
+                  <p className="wrap-break-word font-medium">
                     {selectedCustomer.firstName}{" "}
                     {selectedCustomer.lastName}
                   </p>
@@ -412,11 +412,11 @@ export default function CreateOrderModal({
                     {selectedCustomer.email}
                   </p>
 
-                  <p className="break-words text-gray-500">
+                  <p className="wrap-break-word text-gray-500">
                     {selectedCustomer.phone}
                   </p>
 
-                  <p className="whitespace-pre-wrap break-words text-gray-500">
+                  <p className="whitespace-pre-wrap wrap-break-word text-gray-500">
                     {selectedCustomer.address}
                   </p>
                 </div>
@@ -476,7 +476,7 @@ export default function CreateOrderModal({
         {creation.isError && (
           <p
             role="alert"
-            className="break-words bg-red-50 p-3
+            className="wrap-break-word bg-red-50 p-3
                        text-sm text-red-600"
           >
             Unable to create order. Please try again.
