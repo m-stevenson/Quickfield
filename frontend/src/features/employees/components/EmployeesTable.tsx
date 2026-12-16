@@ -15,7 +15,7 @@ export default function EmployeesTable({
     <>
       {/* Desktop table */}
       <div className="hidden w-full overflow-x-auto xl:block">
-        <table className="w-full min-w-[800px] text-left text-sm">
+        <table className="w-full min-w-200 text-left text-sm">
           <thead className="border-b border-gray-200 bg-gray-50">
             <tr className="text-gray-500">
               <th scope="col" className="px-6 py-3 font-medium">
