@@ -4,8 +4,11 @@ import { getEmployees } from "../api/employeesApi";
 import { mockEmployees } from "../mock/mockEmployees";
 import type { Employee } from "../types";
 
-export function useAssignableEmployees() {
+export function useAssignableEmployees(canManageOrders: boolean = true) {
   const { token, isPreviewMode, employee } = useAuth();
+
+  const hasPermission =
+    employee?.role === "MANAGER" || employee?.role === "ADMIN";
 
   return useQuery({
     queryKey: [
@@ -42,10 +45,7 @@ export function useAssignableEmployees() {
       return employees;
     },
 
-    enabled:
-      (employee?.role === "MANAGER" ||
-        employee?.role === "ADMIN") &&
-      (isPreviewMode || !!token),
+    enabled: canManageOrders && hasPermission && (isPreviewMode || !!token),
 
     staleTime: 1000 * 60 * 5,
   });
