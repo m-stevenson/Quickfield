@@ -1,0 +1,79 @@
+name: Quickfield CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+        branches: [main]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ci-${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    backend:
+        name: Backend build and tests
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+
+        defaults:
+            run:
+                working-directory: backend
+        
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v6
+
+            - name: Setup Java 25
+              uses: actions/setup-java@v6
+              with:
+                distribution: temurin
+                java-version: "25"
+                cache: gradle
+
+            - name: Make gradle wrapper executable
+              run: chmod +x gradlew
+
+            - name: Verify gradle version
+              run: ./gradlew --version
+
+            - name: Verify docker availability
+              run: docker info
+
+            - name: Build and test backend
+              run: |
+                export JWT_SECRET="$(openssl rand -hex 64)"
+                ./gradlew clean build --no-daemon
+
+    frontend:
+        name: Frontend build and lint
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+
+        defaults:
+            run:
+                working-directory: frontend
+        
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v6
+
+            - name: Setup node.js
+              uses: actions/setup-node@v7
+              with:
+                node-version: "24"
+                cache: npm
+                cache-dependency-path: frontend/package-lock.json
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Run ESLint
+              run: npm run lint
+
+            - name: Build demo frontend
+              run: npm run build:demo
