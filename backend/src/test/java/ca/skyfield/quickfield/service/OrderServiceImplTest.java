@@ -296,6 +296,7 @@ public class OrderServiceImplTest {
                 .title("Order Title")
                 .description("order desc")
                 .orderState(OrderState.NEW)
+                .customer(createCustomer(1L))
                 .build();
 
         UpdateOrderRequest request =
