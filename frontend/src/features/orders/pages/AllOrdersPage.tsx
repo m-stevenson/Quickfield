@@ -51,7 +51,7 @@ export default function AllOrdersPage() {
     <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
       {/* Page heading */}
       <div>
-        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl lg:text-left mt-2 lg:mt-0">
           All Orders
         </h1>
       </div>
