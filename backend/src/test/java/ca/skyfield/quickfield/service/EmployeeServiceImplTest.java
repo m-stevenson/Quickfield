@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
 
@@ -28,6 +29,9 @@ public class EmployeeServiceImplTest {
 
     @Captor
     private ArgumentCaptor<Employee> employeeCaptor;
+
+    @Mock
+    private PasswordEncoder encoder;
 
     @Test
     void shouldReturnEmployeeWhenIdExists() {
@@ -64,6 +68,9 @@ public class EmployeeServiceImplTest {
                         "12345"
                 );
 
+        when(encoder.encode(request.password()))
+                .thenReturn("encodedPassword");
+
         when(employeeRepository.save(Mockito.any(Employee.class)))
                 .thenAnswer(invocation -> {
                     Employee employee = invocation.getArgument(0);
@@ -93,6 +100,9 @@ public class EmployeeServiceImplTest {
                         "test@test.ca",
                         "12345"
                 );
+
+        when(encoder.encode(request.password()))
+                .thenReturn("encodedPassword");
 
         when(employeeRepository.save(Mockito.any(Employee.class)))
                 .thenAnswer(invocation -> {
