@@ -127,7 +127,7 @@ export const mockOrders: Order[] = [
     id: 116,
     title: "Drain inspection",
     description: "Customer cancelled the appointment",
-    orderState: "NEW",
+    orderState: "CANCELLED",
     customerId: 1,
     employeeId: null,
   },
