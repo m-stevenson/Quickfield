@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isPreviewMode || (employee !== null && token !== null);
 
   function enterPreview(role: Role) {
-    if (!import.meta.env.DEV) return;
+    if (!import.meta.env.DEV && !IS_DEMO_MODE) return;
 
     setToken(null);
     setEmployee({ ...previewEmployee, role });
@@ -111,6 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext);
 

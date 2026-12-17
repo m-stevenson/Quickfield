@@ -40,6 +40,7 @@ export function useAssignableEmployees(canManageOrders: boolean = true) {
         if (page >= response.totalPages) {
           break;
         }
+      // eslint-disable-next-line no-constant-condition
       } while (true);
 
       return employees;
