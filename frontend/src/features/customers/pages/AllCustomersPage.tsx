@@ -47,7 +47,7 @@ export default function CustomersPage() {
     <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
       {/* Page heading */}
       <div>
-        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl lg:text-left mt-2 lg:mt-0">
+        <h1 className="text-xl font-semibold text-gray-900 sm:text-2xl text-center lg:text-left mt-2 lg:mt-0">
           Customers
         </h1>
       </div>

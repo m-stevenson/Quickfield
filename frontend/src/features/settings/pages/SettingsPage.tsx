@@ -75,7 +75,7 @@ export default function SettingsPage() {
     <div className="flex w-full min-w-0 max-w-3xl flex-col gap-4 sm:gap-6">
       {/* Page heading */}
       <div>
-        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
+        <h1 className="text-xl font-semibold text-gray-900 sm:text-2xl text-center lg:text-left mt-2 lg:mt-0">
           Settings
         </h1>
       </div>
