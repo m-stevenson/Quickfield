@@ -4,7 +4,7 @@
   A full-stack workforce and service order management application
 </p>
 
-![CI](https://github.com/USERNAME/REPOSITORY/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/m-stevenson/quickfield/actions/workflows/ci.yml/badge.svg)
 
 ![Java](https://img.shields.io/badge/Java-25-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F)
