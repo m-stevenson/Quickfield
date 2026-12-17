@@ -34,7 +34,7 @@ export default function MyOrdersPage() {
     <div className="min-w-0 space-y-4 sm:space-y-6">
       {/* Page heading */}
       <div>
-        <h1 className="text-xl font-semibold text-gray-900 sm:text-2xl text-center lg:text-left">
+        <h1 className="text-xl font-semibold text-gray-900 sm:text-2xl text-center lg:text-left mt-2 lg:mt-0">
           My Work Orders
         </h1>
       </div>
